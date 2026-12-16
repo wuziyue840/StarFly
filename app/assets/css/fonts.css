@@ -1,0 +1,25 @@
+/* Raleway 自托管字体（拉丁字符集：英文 / 数字 / 常用符号）
+ * 字重：400 Regular、700 Bold
+ * 说明：Raleway 不含中文字形，中文会自动回退到后面的系统字体。
+ */
+
+@font-face {
+  font-family: 'Raleway';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/raleway-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Raleway';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/raleway-700.woff2') format('woff2');
+}
+
+/* 全局应用字体：西文用 Raleway，中文回退系统无衬线 */
+body {
+  font-family: 'Raleway', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
