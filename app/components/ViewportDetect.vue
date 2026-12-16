@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 
-// 设备类型：mobile 手机 / desktop 电脑及其他设备
-const device = ref<'mobile' | 'desktop'>('desktop')
+// 屏幕方向：portrait 竖屏 / landscape 横屏
+const orientation = ref<'portrait' | 'landscape'>('landscape')
 
 const mql =
   typeof window !== 'undefined'
-    ? window.matchMedia('(max-width: 767px)')
+    ? window.matchMedia('(orientation: portrait)')
     : null
 
 const update = () => {
-  if (mql) device.value = mql.matches ? 'mobile' : 'desktop'
+  if (mql) orientation.value = mql.matches ? 'portrait' : 'landscape'
 }
 
 onMounted(() => {
@@ -22,10 +22,11 @@ onUnmounted(() => {
   mql?.removeEventListener('change', update)
 })
 
-// 把设备类型通过插槽传出去
-defineSlots<{ default: (props: { device: 'mobile' | 'desktop' }) => void }>()
+defineSlots<{
+  default: (props: { orientation: 'portrait' | 'landscape' }) => void
+}>()
 </script>
 
 <template>
-  <slot :device="device" />
+  <slot :orientation="orientation" />
 </template>

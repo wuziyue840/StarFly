@@ -27,10 +27,10 @@ useSchemaOrg([
 
 <template>
   <div class="page">
-    <!-- 先判断设备，再把 device 传给背景组件 -->
-    <DeviceDetect v-slot="{ device }">
-      <Background :device="device" />
-    </DeviceDetect>
+    <!-- 先判断屏幕方向，再把 orientation 传给背景组件 -->
+    <ViewportDetect v-slot="{ orientation }">
+      <Background :orientation="orientation" />
+    </ViewportDetect>
 
     <main class="hero">
       <GlassCard class="hero__card">

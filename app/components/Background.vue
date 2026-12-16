@@ -2,8 +2,8 @@
 import { onMounted, ref, watch } from 'vue'
 import { backgroundConfig } from '~/config/background'
 
-// 接收设备参数：mobile / desktop，默认 desktop
-const props = defineProps<{ device?: 'mobile' | 'desktop' }>()
+// 接收屏幕方向参数：portrait 竖屏 / landscape 横屏，默认 landscape
+const props = defineProps<{ orientation?: 'portrait' | 'landscape' }>()
 
 // 全部背景图池（排除头像）
 const allImages = Object.values(
@@ -13,11 +13,11 @@ const allImages = Object.values(
   ),
 ) as string[]
 
-// 按文件夹分成两个池
-const desktopPool = allImages.filter(
+// 按文件夹分成两个池：竖图池 / 横图池
+const portraitPool = allImages.filter((url) => url.includes('MobileWallpaper'))
+const landscapePool = allImages.filter(
   (url) => url.includes('DesktopWallpaper') || url.includes('cover.avif'),
 )
-const mobilePool = allImages.filter((url) => url.includes('MobileWallpaper'))
 
 const current = ref<string>('')
 
@@ -27,12 +27,12 @@ function resolveByFileName(fileName: string): string {
 }
 
 function pickImage() {
-  // 先按设备选对应池子，池子为空再回退全部
-  const pool = props.device === 'mobile' ? mobilePool : desktopPool
+  // 先按屏幕方向选对应池子，池子为空再回退全部
+  const pool = props.orientation === 'portrait' ? portraitPool : landscapePool
   const source = pool.length ? pool : allImages
   if (!source.length) return
 
-  // 随机模式：从当前设备池抽一张
+  // 随机模式：从当前方向池抽一张
   if (backgroundConfig.random) {
     current.value = source[Math.floor(Math.random() * source.length)] ?? source[0] ?? ''
     return
@@ -40,16 +40,16 @@ function pickImage() {
 
   // 固定模式：取 config 里配的默认图
   const fileName =
-    props.device === 'mobile'
-      ? backgroundConfig.defaultByDevice.mobile
-      : backgroundConfig.defaultByDevice.desktop
+    props.orientation === 'portrait'
+      ? backgroundConfig.defaultByOrientation.portrait
+      : backgroundConfig.defaultByOrientation.landscape
 
   current.value = resolveByFileName(fileName) || source[0] || ''
 }
 
 onMounted(pickImage)
-// 设备切换（如窗口从窄拉宽）时重新选图
-watch(() => props.device, pickImage)
+// 方向切换（如手机横竖屏旋转、窗口比例变化）时重新选图
+watch(() => props.orientation, pickImage)
 </script>
 
 <template>
