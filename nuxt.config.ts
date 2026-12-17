@@ -38,7 +38,46 @@ export default defineNuxtConfig({
   // 注册已安装的模块
   modules: [
     '@nuxtjs/seo',   // robots / sitemap / Schema.org / OG 图 / 站点配置
+    '@nuxt/icon',    // 图标组件，图标数据在构建期打包，不走运行时 CDN
   ],
+
+  // 图标：只用到的图标会被打进产物
+  icon: {
+    // 优先用本地已安装的图标集，避免运行时请求 iconify API
+    provider: 'server',
+    clientBundle: {
+      // 扫描 .vue 模板里的图标名。注意：scan 不读 .ts 文件，
+      // 配置里（site.ts）与类型里（types/weather.ts）的图标名靠下面的 icons 补齐
+      scan: true,
+      // 显式列出所有图标，保证静态站部署后客户端也能拿到图标数据。
+      // 新增/修改图标名时，这里和源码要一起改
+      icons: [
+        // 社交（simple-icons）
+        'simple-icons:github',
+        'simple-icons:bilibili',
+        'simple-icons:qq',
+        // 天气（mdi）
+        'mdi:weather-sunny',
+        'mdi:weather-night',
+        'mdi:weather-partly-cloudy',
+        'mdi:weather-night-partly-cloudy',
+        'mdi:weather-cloudy',
+        'mdi:weather-cloudy-alert',
+        'mdi:weather-fog',
+        'mdi:weather-partly-rainy',
+        'mdi:weather-rainy',
+        'mdi:weather-pouring',
+        'mdi:weather-snowy',
+        'mdi:weather-snowy-rainy',
+        'mdi:weather-lightning',
+        // 界面辅助（mdi）
+        'mdi:help-circle-outline',
+        'mdi:map-marker',
+        'mdi:refresh',
+        'mdi:clock-outline',
+      ],
+    },
+  },
 
   // Sitemap 配置（含于 @nuxtjs/seo）
   sitemap: {

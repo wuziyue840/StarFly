@@ -1,21 +1,21 @@
 // 天气卡用的数据类型
 
-/** 天气图标名，对应 index.vue 里 SVG 的 symbol id */
+/** 天气图标，直接用 @nuxt/icon 的图标名（mdi 图标集） */
 export type WeatherIconName =
-  | 'clear-day'
-  | 'clear-night'
-  | 'partly-cloudy-day'
-  | 'partly-cloudy-night'
-  | 'cloudy'
-  | 'overcast'
-  | 'fog'
-  | 'drizzle'
-  | 'rain'
-  | 'heavy-rain'
-  | 'snow'
-  | 'sleet'
-  | 'thunder'
-  | 'unknown'
+  | 'mdi:weather-sunny'
+  | 'mdi:weather-night'
+  | 'mdi:weather-partly-cloudy'
+  | 'mdi:weather-night-partly-cloudy'
+  | 'mdi:weather-cloudy'
+  | 'mdi:weather-cloudy-alert'
+  | 'mdi:weather-fog'
+  | 'mdi:weather-partly-rainy'
+  | 'mdi:weather-rainy'
+  | 'mdi:weather-pouring'
+  | 'mdi:weather-snowy'
+  | 'mdi:weather-snowy-rainy'
+  | 'mdi:weather-lightning'
+  | 'mdi:help-circle-outline'
 
 /** 定位结果 */
 export interface GeoLocation {
@@ -30,12 +30,12 @@ export interface GeoLocation {
 /** 天气卡需要的数据 */
 export interface CurrentWeather {
   temperature: number
-  /** 上游原始天气码，排查用 */
-  weatherCode: number
   weatherText: string
+  /** 已按昼夜选好的图标 */
   icon: WeatherIconName
-  isDay: boolean
+  /** 当天最高温 */
   high?: number
+  /** 当天最低温 */
   low?: number
   /** 观测时间，上游原样 */
   observedAt?: string

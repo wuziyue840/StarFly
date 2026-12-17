@@ -10,8 +10,10 @@ const COLORS = {
 } as const
 
 export interface SocialLink {
-  /** 只能填 github / bilibili / qq */
-  key: 'github' | 'bilibili' | 'qq'
+  /** 稳定标识，同时用作列表 key */
+  key: string
+  /** @nuxt/icon 图标名，取自 simple-icons 图标集 */
+  icon: string
   label: string
   href: string
 }
@@ -28,7 +30,7 @@ export const siteConfig = {
    */
   color: 'violet',
 
-  /** 卡片外观，三张卡和两个链接框共用 */
+  /** 卡片外观（背景 / 圆角），所有卡片共用；阴影与悬浮放大由 GlassCard 决定 */
   card: {
     /** 底色，想更透就调小后面的 0.9 */
     background: 'rgba(255, 255, 255, 0.9)',
@@ -38,16 +40,14 @@ export const siteConfig = {
 
   // ---------- 左侧头像卡 ----------
   profile: {
-    /** 头像文件名，取自 app/assets/images/ */
-    avatar: 'avatar.avif',
     name: '倾听风雨の星空',
     /** 简介，一项一行 */
     bio: ['这里是你的简介第一行', '这里是你的简介第二行'],
     /** 社交图标。一行最多 5 个并居中，超过自动换行，最多 4 行 */
     social: [
-      { key: 'github', label: 'GitHub', href: 'https://github.com/TGBUG' },
-      { key: 'bilibili', label: 'Bilibili', href: 'https://space.bilibili.com/3546621197421225' },
-      { key: 'qq', label: 'QQ', href: 'https://3770955706.qzone.qq.com' },
+      { key: 'github', icon: 'simple-icons:github', label: 'GitHub', href: 'https://github.com/TGBUG' },
+      { key: 'bilibili', icon: 'simple-icons:bilibili', label: 'Bilibili', href: 'https://space.bilibili.com/3546621197421225' },
+      { key: 'qq', icon: 'simple-icons:qq', label: 'QQ', href: 'https://3770955706.qzone.qq.com' },
     ] as SocialLink[],
   },
 

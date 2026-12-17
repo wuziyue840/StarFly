@@ -1,4 +1,4 @@
-import { computed, onMounted, onUnmounted, ref, readonly } from 'vue'
+import { onMounted, ref, readonly } from 'vue'
 import type { CurrentWeather, GeoLocation, WeatherStatus } from '~/types/weather'
 import { weatherConfig } from '~/config/weather'
 import {
@@ -16,8 +16,6 @@ const current = ref<CurrentWeather | null>(null)
 const degraded = ref(false)
 const updatedAt = ref<Date | null>(null)
 
-let inflight: Promise<void> | null = null
-
 const CACHE_KEY = 'weather:v1'
 const GEO_CACHE_KEY = 'weather:v1:geo'
 const TIMEOUT = 6000
@@ -25,7 +23,6 @@ const TIMEOUT = 6000
 const GEO_TTL = 7 * 24 * 60 * 60 * 1000
 
 interface CachedPayload {
-  location: GeoLocation
   current: CurrentWeather
   degraded: boolean
   timestamp: number
@@ -173,15 +170,12 @@ async function loadFromOpenMeteo(loc: GeoLocation): Promise<CurrentWeather | nul
     const c = data.current
     if (!c || c.temperature_2m == null || c.weather_code == null) return null
 
-    const isDay = c.is_day !== 0
     const resolved = resolveWmo(c.weather_code)
 
     return {
       temperature: c.temperature_2m,
-      weatherCode: c.weather_code,
       weatherText: resolved.text,
-      icon: withDayNight(resolved.icon, isDay),
-      isDay,
+      icon: withDayNight(resolved.icon, c.is_day !== 0),
       high: roundTemp(data.daily?.temperature_2m_max?.[0]) ?? undefined,
       low: roundTemp(data.daily?.temperature_2m_min?.[0]) ?? undefined,
       observedAt: c.time,
@@ -211,15 +205,13 @@ async function loadFromUapis(loc: GeoLocation): Promise<CurrentWeather | null> {
     if (data.temperature == null) return null
 
     const resolved = resolveUapisIcon(data.weather_icon ?? '', data.weather)
-    // 15x / 35x / 45x 开头已经是夜间码
+    // 15x / 35x / 45x 开头已经是夜间码，不再二次转换
     const isNight = /^(15[0-3]|35\d|45[67])$/.test(String(data.weather_icon))
 
     return {
       temperature: data.temperature,
-      weatherCode: Number(data.weather_icon) || 0,
       weatherText: resolved.text,
       icon: isNight ? resolved.icon : withDayNight(resolved.icon, true),
-      isDay: !isNight,
       high: roundTemp(data.temp_max) ?? undefined,
       low: roundTemp(data.temp_min) ?? undefined,
       observedAt: data.report_time,
@@ -288,7 +280,6 @@ async function load(force = false) {
 
   if (ttl > 0) {
     writeCache<CachedPayload>(cacheKey(loc.latitude, loc.longitude), {
-      location: loc,
       current: result.weather,
       degraded: result.degraded,
       timestamp: Date.now(),
@@ -314,11 +305,7 @@ async function refresh() {
 export function useWeather() {
   // 必须客户端拉：SSG 构建时不能把天气写进 HTML
   onMounted(() => {
-    if (status.value === 'idle') inflight = inflight ?? load()
-  })
-
-  onUnmounted(() => {
-    inflight = null
+    if (status.value === 'idle') void load()
   })
 
   return {
@@ -327,7 +314,6 @@ export function useWeather() {
     current: readonly(current),
     degraded: readonly(degraded),
     updatedAt: readonly(updatedAt),
-    city: computed(() => location.value?.city ?? ''),
     refresh,
   }
 }

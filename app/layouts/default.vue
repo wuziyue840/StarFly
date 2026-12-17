@@ -48,10 +48,7 @@ onUnmounted(() => {
         <span class="layout-footer__powered">Powered by StarFly</span>
       </p>
       <p class="layout-footer__uptime">
-        <svg class="footer-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 3" />
-        </svg>
+        <Icon name="mdi:clock-outline" class="footer-clock" />
         本站已在线：{{ uptime }}
       </p>
     </footer>
@@ -91,8 +88,7 @@ onUnmounted(() => {
 }
 
 .footer-clock {
-  width: 14px;
-  height: 14px;
+  font-size: 14px;
   vertical-align: -2px;
   margin-right: 6px;
 }
