@@ -297,7 +297,7 @@ onUnmounted(() => {
 
 /* ---------- 头像卡 ---------- */
 .profile-card {
-  /* 宽度锁死 260px；高度跟随中栏，内容多了先由 space-evenly 吸收，撑满后再长高 */
+  /* 宽度锁死 260px；高度跟随中栏，内容一律顶部对齐，多出来的高度留在底部 */
   width: 260px;
   flex: 0 0 260px;
   padding: 20px;
@@ -305,8 +305,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* 剩余高度在内容之间均分：简介下面的空白被摊到各元素之间，不再堆在底部 */
-  justify-content: space-evenly;
+  /* 头部对齐：头像 / 昵称 / 简介 / 图标依次往下排，剩余高度全部留在卡片底部 */
+  justify-content: flex-start;
 }
 
 .profile-card__avatar {
@@ -314,7 +314,8 @@ onUnmounted(() => {
   height: 100px;
   border-radius: 50%;
   object-fit: cover;
-  margin-bottom: 10px;
+  /* 头像与昵称之间留出呼吸空间，视觉上把头像单独拎出来 */
+  margin-bottom: 24px;
 }
 
 .profile-card__name {
