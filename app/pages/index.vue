@@ -45,6 +45,47 @@ const highLowText = computed(() => {
   return `${high ?? '--'}° / ${low ?? '--'}°`
 })
 
+/** 角度 → 八个方位的风向名 */
+function windDirectionName(deg?: number): string | undefined {
+  if (deg == null) return undefined
+  const names = ['北风', '东北风', '东风', '东南风', '南风', '西南风', '西风', '西北风']
+  return names[Math.round(((deg % 360) / 45)) % 8]
+}
+
+/**
+ * 下方小指标格子。数据源没给的项直接跳过，
+ * 所以卡片在任何数据源下都不会出现「--」占位。
+ */
+const stats = computed(() => {
+  const c = current.value
+  if (!c) return []
+
+  const list: { label: string; value: string; icon: string; color: string }[] = []
+
+  const push = (label: string, value: string | undefined, icon: string, color: string) => {
+    if (value) list.push({ label, value, icon, color })
+  }
+
+  if (c.feelsLike != null) push('体感', `${roundTemp(c.feelsLike)}°`, 'mdi:thermometer', '#f97316')
+  if (c.humidity != null) push('湿度', `${roundTemp(c.humidity)}%`, 'mdi:water-percent', '#3b82f6')
+  if (c.windText) push('风力', c.windText, 'mdi:weather-windy', '#0ea5e9')
+  else if (c.windSpeed != null) {
+    const dir = windDirectionName(c.windDirection)
+    push('风力', `${dir ?? ''} ${roundTemp(c.windSpeed)}km/h`.trim(), 'mdi:weather-windy', '#0ea5e9')
+  }
+  if (c.pressure != null) push('气压', `${roundTemp(c.pressure)}hPa`, 'mdi:gauge', '#8b5cf6')
+  if (c.cloudCover != null) push('云量', `${roundTemp(c.cloudCover)}%`, 'mdi:cloud-outline', '#64748b')
+  if (c.precipProbability != null)
+    push('降水概率', `${roundTemp(c.precipProbability)}%`, 'mdi:weather-rainy', '#06b6d4')
+  if (c.precipitation != null)
+    push('降水量', `${c.precipitation}mm`, 'mdi:water', '#0284c7')
+  if (c.uvIndex != null) push('紫外线', String(roundTemp(c.uvIndex)), 'mdi:white-balance-sunny', '#eab308')
+  if (c.sunrise) push('日出', c.sunrise, 'mdi:weather-sunset-up', '#fbbf24')
+  if (c.sunset) push('日落', c.sunset, 'mdi:weather-sunset-down', '#fb923c')
+
+  return list
+})
+
 const isLoading = computed(() => status.value === 'idle' || status.value === 'loading')
 const isError = computed(() => status.value === 'error')
 
@@ -105,6 +146,7 @@ onUnmounted(() => {
     <main class="main">
       <div class="wrapper">
         <!-- ================= 左：头像卡 ================= -->
+        <!-- align-self:center 只作用于本卡：数量少时回到中间，不再被拉伸到与中栏同高 -->
         <GlassCard class="profile-card">
           <img :src="avatar" :alt="siteConfig.profile.name" class="profile-card__avatar" />
           <h2 class="profile-card__name">{{ siteConfig.profile.name }}</h2>
@@ -171,33 +213,50 @@ onUnmounted(() => {
 
           <!-- 正常数据 -->
           <template v-else>
-            <div v-if="weatherDisplay.icon" class="weather-card__icon-wrap">
-              <Icon :name="current?.icon ?? 'mdi:help-circle-outline'" class="weather-icon" />
-            </div>
-
-            <p v-if="weatherDisplay.temperature" class="weather-card__temp">{{ tempText }}</p>
-            <p v-if="weatherDisplay.weatherText" class="weather-card__desc">
-              {{ current?.weatherText }}
-            </p>
-            <p v-if="weatherDisplay.tempRange && highLowText" class="weather-card__range">
-              {{ highLowText }}
-            </p>
-
-            <div class="weather-card__spacer" />
-
-            <div class="weather-card__meta">
+            <!-- 头部：城市在左，刷新按钮在右 -->
+            <header class="weather-card__head">
               <span v-if="weatherDisplay.location" class="weather-card__city">
                 <Icon name="mdi:map-marker" class="pin-icon" />
                 {{ geo?.city }}
               </span>
-              <span v-if="weatherDisplay.updatedAt" class="weather-card__time">
-                {{ updatedText }}<em v-if="degraded" class="weather-card__badge">{{ weatherTexts.degraded }}</em>
-              </span>
+              <button type="button" class="weather-card__refresh" aria-label="刷新天气" @click="refresh">
+                <Icon name="mdi:refresh" />
+              </button>
+            </header>
+
+            <!-- 主体：图标 + 温度 + 描述 + 高低温 -->
+            <div class="weather-card__hero">
+              <div v-if="weatherDisplay.icon" class="weather-card__icon-wrap">
+                <Icon :name="current?.icon ?? 'mdi:help-circle-outline'" class="weather-icon" />
+              </div>
+
+              <div class="weather-card__temp-line">
+                <span v-if="weatherDisplay.temperature" class="weather-card__temp">{{ tempText }}</span>
+                <span v-if="weatherDisplay.weatherText" class="weather-card__desc">
+                  {{ current?.weatherText }}
+                </span>
+              </div>
+
+              <p v-if="weatherDisplay.tempRange && highLowText" class="weather-card__range">
+                {{ highLowText }}
+              </p>
             </div>
 
-            <button type="button" class="weather-card__refresh" aria-label="刷新天气" @click="refresh">
-              <Icon name="mdi:refresh" />
-            </button>
+            <!-- 指标格：两列，数据源没给的格子自动不渲染 -->
+            <ul v-if="stats.length" class="weather-card__stats">
+              <li v-for="s in stats" :key="s.label" class="weather-stat">
+                <Icon :name="s.icon" class="weather-stat__icon" :style="{ color: s.color }" />
+                <span class="weather-stat__text">
+                  <span class="weather-stat__label">{{ s.label }}</span>
+                  <span class="weather-stat__value">{{ s.value }}</span>
+                </span>
+              </li>
+            </ul>
+
+            <footer v-if="weatherDisplay.updatedAt && updatedText" class="weather-card__foot">
+              <Icon name="mdi:clock-outline" class="foot-icon" />
+              {{ updatedText }} 更新<em v-if="degraded" class="weather-card__badge">{{ weatherTexts.degraded }}</em>
+            </footer>
           </template>
         </GlassCard>
       </div>
@@ -224,6 +283,7 @@ onUnmounted(() => {
 }
 
 .wrapper {
+  /* 三栏互相拉伸：左右卡至少与中栏同高；内容更多时该栏自己变高，其余栏跟着拉长 */
   display: flex;
   align-items: stretch;
   gap: 20px;
@@ -237,6 +297,7 @@ onUnmounted(() => {
 
 /* ---------- 头像卡 ---------- */
 .profile-card {
+  /* 宽度锁死 260px；高度跟随中栏，内容多了先由 space-evenly 吸收，撑满后再长高 */
   width: 260px;
   flex: 0 0 260px;
   padding: 20px;
@@ -244,6 +305,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* 剩余高度在内容之间均分：简介下面的空白被摊到各元素之间，不再堆在底部 */
+  justify-content: space-evenly;
 }
 
 .profile-card__avatar {
@@ -264,27 +327,38 @@ onUnmounted(() => {
   font-size: 0.85em;
   line-height: 1.7;
   color: #555;
-  flex: 1;
 }
 
 .profile-card__social {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
-  /* 一行最多 5 个：5×22 + 4×14 = 166px，卡片内容宽 220px，留足余量 */
-  max-width: 200px;
+  gap: 10px;
+  /* 一行最多 5 个：5×36 + 4×10 = 220px，卡片内容宽 220px，留足余量 */
+  max-width: 224px;
 }
 
 .profile-card__social a {
-  color: #333;
+  /* 方块按钮：主题色淡底 + 主题色图标，hover 加深，按下再深一层 */
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   display: inline-flex;
-  font-size: 22px;
-  transition: color 0.3s;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
 }
 
 .profile-card__social a:hover {
-  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.profile-card__social a:active {
+  background: color-mix(in srgb, var(--primary) 32%, transparent);
+  transform: scale(0.92);
 }
 
 /* ---------- 中栏 ---------- */
@@ -379,92 +453,172 @@ onUnmounted(() => {
   flex: 0 0 260px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  gap: 10px;
   text-align: center;
   position: relative;
-  /* 与头像卡等高，内部留白均匀分布 */
-  padding: 24px 20px;
+  /* 上/下内边距比左右略大：与头像卡排在一起时视觉重心更稳 */
+  padding: 16px 18px 18px;
 }
 
-/* 温度主体稍微向上推，底部地名区贴近下沿 */
-.weather-card__spacer {
-  flex: 1;
-  min-height: 16px;
+/* 头部：城市靠左，刷新按钮靠右，底部一条细分隔线 */
+.weather-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+}
+
+.weather-card__city {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.95em;
+  font-weight: 600;
+  color: #333;
+}
+
+.pin-icon {
+  font-size: 15px;
+  color: var(--primary);
+}
+
+/* 主体：图标在上，温度 + 描述并排，高低温一行 */
+.weather-card__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
 .weather-card__icon-wrap {
-  height: 64px;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .weather-icon {
-  font-size: 60px;
+  font-size: 54px;
   color: var(--primary);
+  animation: float 3s ease-in-out infinite;
 }
 
-/* 加载 / 错误态的图标，尺寸与真实天气图标不同 */
-.state-icon {
-  font-size: 52px;
-  color: #bbb;
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* 温度与描述基线对齐，比上下堆叠更紧凑 */
+.weather-card__temp-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
 }
 
 .weather-card__temp {
-  margin: 6px 0 0;
-  font-size: 2.6rem;
+  font-size: 2.55rem;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .weather-card__desc {
-  margin: 2px 0 0;
-  font-size: 1.05em;
-  color: #444;
+  font-size: 1em;
+  color: #555;
 }
 
 .weather-card__range {
-  margin: 8px 0 0;
-  font-size: 0.9em;
-  color: #777;
+  margin: 4px 0 0;
+  font-size: 0.85em;
+  color: #888;
   font-variant-numeric: tabular-nums;
 }
 
-.weather-card__meta {
-  padding-top: 14px;
+/* 指标格：两列，每格左侧彩色小图标 + 标签 + 数值 */
+.weather-card__stats {
+  list-style: none;
+  margin: 0;
+  padding: 10px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.08);
+}
+
+.weather-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+
+.weather-stat:hover {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.weather-stat__icon {
+  flex: 0 0 auto;
+  font-size: 15px;
+}
+
+.weather-stat__text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  font-size: 0.8em;
-  color: #777;
-  border-top: 1px dashed #eee;
+  min-width: 0;
+  line-height: 1.25;
 }
 
-.weather-card__city {
-  display: inline-flex;
+.weather-stat__label {
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  color: #999;
+}
+
+.weather-stat__value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #333;
+  font-variant-numeric: tabular-nums;
+  /* 宽窄不一的数值（如「西南风 3级」）不撑破格子 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 页脚：更新时间 */
+.weather-card__foot {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  font-weight: 600;
-}
-
-.pin-icon {
-  font-size: 14px;
-  color: var(--primary);
-}
-
-.weather-card__time {
+  gap: 3px;
+  padding-top: 8px;
+  font-size: 0.72em;
+  color: #999;
   font-variant-numeric: tabular-nums;
+}
+
+.foot-icon {
+  font-size: 13px;
 }
 
 .weather-card__badge {
   margin-left: 4px;
   font-size: 0.95em;
   font-style: normal;
-  color: #999;
+  color: #bbb;
+}
+
+/* 加载 / 错误态的图标，尺寸与真实天气图标不同 */
+.state-icon {
+  font-size: 52px;
+  color: #bbb;
 }
 
 /* 加载 / 错误态 */
@@ -515,24 +669,29 @@ onUnmounted(() => {
   color: #fff;
 }
 
-/* 刷新按钮：右上角小图标 */
+/* 刷新按钮：头部右侧的小圆钮 */
 .weather-card__refresh {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px;
+  flex: 0 0 auto;
+  /* 圆形灰色小底，让按钮在背景图上也看得清 */
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   color: #aaa;
-  background: transparent;
+  background: rgba(0, 0, 0, 0.05);
   border: none;
   cursor: pointer;
   border-radius: 50%;
   line-height: 0;
   font-size: 15px;
-  transition: color 0.2s, transform 0.4s;
+  transition: color 0.2s, background-color 0.2s, transform 0.4s;
 }
 
 .weather-card__refresh:hover {
   color: var(--primary);
+  background: rgba(0, 0, 0, 0.09);
   transform: rotate(180deg);
 }
 

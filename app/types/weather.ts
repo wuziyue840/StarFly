@@ -36,6 +36,32 @@ export interface CurrentWeather {
   low?: number
   /** 观测时间，上游原样 */
   observedAt?: string
+
+  // ---- 下方小指标。源不提供时字段为 undefined，卡片自动少显示一格 ----
+  /** 体感温度 */
+  feelsLike?: number
+  /** 相对湿度 % */
+  humidity?: number
+  /** 风速 km/h */
+  windSpeed?: number
+  /** 风向角度，0 = 正北 */
+  windDirection?: number
+  /** 上游已给好的风力文本（如 uapis 的「3级」），有它就优先于风速显示 */
+  windText?: string
+  /** 气压 hPa */
+  pressure?: number
+  /** 云量 % */
+  cloudCover?: number
+  /** 降水概率 % */
+  precipProbability?: number
+  /** 降水量 mm（当天累计） */
+  precipitation?: number
+  /** 紫外线指数 */
+  uvIndex?: number
+  /** 日出 HH:MM */
+  sunrise?: string
+  /** 日落 HH:MM */
+  sunset?: string
 }
 
 export type WeatherStatus = 'idle' | 'loading' | 'success' | 'error'

@@ -43,7 +43,8 @@ export const siteConfig = {
     name: '倾听风雨の星空',
     /** 简介，一项一行 */
     bio: ['这里是你的简介第一行', '这里是你的简介第二行'],
-    /** 社交图标。一行最多 5 个并居中，超过自动换行，最多 4 行 */
+    /** 社交图标。一行最多 5 个并居中，超过自动换行；
+        写几个显示几个，不限制行数，卡片高度随行数增长，宽度不变 */
     social: [
       { key: 'github', icon: 'simple-icons:github', label: 'GitHub', href: 'https://github.com/TGBUG' },
       { key: 'bilibili', icon: 'simple-icons:bilibili', label: 'Bilibili', href: 'https://space.bilibili.com/3546621197421225' },
