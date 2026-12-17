@@ -61,7 +61,6 @@ export default defineNuxtConfig({
         'mdi:weather-night',
         'mdi:weather-partly-cloudy',
         'mdi:weather-night-partly-cloudy',
-        'mdi:weather-cloudy',
         'mdi:weather-cloudy-alert',
         'mdi:weather-fog',
         'mdi:weather-partly-rainy',
@@ -86,13 +85,12 @@ export default defineNuxtConfig({
   },
 
   // robots.txt 配置（含于 @nuxtjs/seo）
+  // sitemap 由 @nuxtjs/sitemap 自动注册，域名取自上面的 site.url
   robots: {
     rules: {
       UserAgent: '*',
       Allow: '/',
     },
-    // 指向你域名下的 sitemap
-    sitemap: ['https://qtfyu.top/sitemap.xml'],
   },
 
   // 渲染 / 路由规则

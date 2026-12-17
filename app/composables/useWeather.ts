@@ -78,7 +78,7 @@ async function locateByIp(): Promise<GeoLocation | null> {
       longitude?: number
     }>('https://ipwho.is/')
     if (!data.success || !data.city || data.latitude == null || data.longitude == null) return null
-    return { city: data.city, latitude: data.latitude, longitude: data.longitude, source: 'ipwho' }
+    return { city: data.city, latitude: data.latitude, longitude: data.longitude }
   } catch {
     // 换备用定位源
   }
@@ -88,7 +88,7 @@ async function locateByIp(): Promise<GeoLocation | null> {
       'https://api.ipapi.is/',
     )
     if (!data.city || data.lat == null || data.lon == null) return null
-    return { city: data.city, latitude: data.lat, longitude: data.lon, source: 'ipapi' }
+    return { city: data.city, latitude: data.lat, longitude: data.lon }
   } catch {
     return null
   }
@@ -107,7 +107,7 @@ async function locateByCityName(name: string): Promise<GeoLocation | null> {
     )
     const hit = data.results?.[0]
     if (!hit) return null
-    return { city: name, latitude: hit.latitude, longitude: hit.longitude, source: 'fixed' }
+    return { city: name, latitude: hit.latitude, longitude: hit.longitude }
   } catch {
     return null
   }
@@ -204,14 +204,14 @@ async function loadFromUapis(loc: GeoLocation): Promise<CurrentWeather | null> {
     const data = await fetchJson<UapisResponse>(url.toString())
     if (data.temperature == null) return null
 
+    // uapis 的天气码已包含昼夜信息（15x / 35x / 45x 为夜间码），
+    // resolveUapisIcon 返回的图标可直接使用，不需要再按昼夜转换
     const resolved = resolveUapisIcon(data.weather_icon ?? '', data.weather)
-    // 15x / 35x / 45x 开头已经是夜间码，不再二次转换
-    const isNight = /^(15[0-3]|35\d|45[67])$/.test(String(data.weather_icon))
 
     return {
       temperature: data.temperature,
       weatherText: resolved.text,
-      icon: isNight ? resolved.icon : withDayNight(resolved.icon, true),
+      icon: resolved.icon,
       high: roundTemp(data.temp_max) ?? undefined,
       low: roundTemp(data.temp_min) ?? undefined,
       observedAt: data.report_time,

@@ -6,7 +6,6 @@ export type WeatherIconName =
   | 'mdi:weather-night'
   | 'mdi:weather-partly-cloudy'
   | 'mdi:weather-night-partly-cloudy'
-  | 'mdi:weather-cloudy'
   | 'mdi:weather-cloudy-alert'
   | 'mdi:weather-fog'
   | 'mdi:weather-partly-rainy'
@@ -23,8 +22,6 @@ export interface GeoLocation {
   city: string
   latitude: number
   longitude: number
-  /** 坐标来自哪个源 */
-  source: 'ipwho' | 'ipapi' | 'fixed'
 }
 
 /** 天气卡需要的数据 */

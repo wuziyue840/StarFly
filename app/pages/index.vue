@@ -13,17 +13,16 @@ useSeoMeta({
   ogTitle: '倾听风雨の星空',
   ogDescription: '倾听风雨の星空',
   ogType: 'website',
-  ogImage: '/og/cover.png',
   twitterCard: 'summary_large_image',
   robots: 'index, follow',
 })
 
-// 站点归属结构化数据
+// 站点归属结构化数据（url 来自 nuxt.config.ts 的 site.url）
 useSchemaOrg([
   {
     '@type': 'Person',
     name: '倾听风雨の星空',
-    url: 'https://qtfyu.top',
+    url: useSiteConfig().url,
     sameAs: siteConfig.profile.social.map((s) => s.href),
   },
 ])
@@ -102,7 +101,6 @@ onUnmounted(() => {
     <ViewportDetect v-slot="{ orientation }">
       <Background :orientation="orientation" />
     </ViewportDetect>
-
 
     <main class="main">
       <div class="wrapper">
@@ -259,7 +257,6 @@ onUnmounted(() => {
 .profile-card__name {
   margin: 0 0 8px;
   font-size: 1.35em;
-  color: #333;
 }
 
 .profile-card__bio {
@@ -311,7 +308,6 @@ onUnmounted(() => {
 .welcome-card__title {
   margin: 0 0 12px;
   font-size: 1.15em;
-  color: #333;
 }
 
 .welcome-card__time {
@@ -452,7 +448,6 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  color: #333;
   font-weight: 600;
 }
 
