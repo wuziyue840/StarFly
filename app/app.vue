@@ -30,6 +30,7 @@ useHead({
 <template>
   <div>
     <NuxtRouteAnnouncer />
+    <LoadingScreen />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
