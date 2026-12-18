@@ -70,8 +70,9 @@ const stats = computed(() => {
   if (c.humidity != null) push('湿度', `${roundTemp(c.humidity)}%`, 'mdi:water-percent', '#3b82f6')
   if (c.windText) push('风力', c.windText, 'mdi:weather-windy', '#0ea5e9')
   else if (c.windSpeed != null) {
+    // 风向并进标签行（如「风力·西北风」），数值只留风速，避免窄格里被省略号截断
     const dir = windDirectionName(c.windDirection)
-    push('风力', `${dir ?? ''} ${roundTemp(c.windSpeed)}km/h`.trim(), 'mdi:weather-windy', '#0ea5e9')
+    push(dir ? `风力·${dir}` : '风力', `${roundTemp(c.windSpeed)}km/h`, 'mdi:weather-windy', '#0ea5e9')
   }
   if (c.pressure != null) push('气压', `${roundTemp(c.pressure)}hPa`, 'mdi:gauge', '#8b5cf6')
   if (c.cloudCover != null) push('云量', `${roundTemp(c.cloudCover)}%`, 'mdi:cloud-outline', '#64748b')
@@ -145,120 +146,118 @@ onUnmounted(() => {
 
     <main class="main">
       <div class="wrapper">
-        <!-- ================= 左：头像卡 ================= -->
-        <!-- align-self:center 只作用于本卡：数量少时回到中间，不再被拉伸到与中栏同高 -->
-        <GlassCard class="profile-card">
-          <img :src="avatar" :alt="siteConfig.profile.name" class="profile-card__avatar" />
-          <h2 class="profile-card__name">{{ siteConfig.profile.name }}</h2>
-          <p class="profile-card__bio">
-            <template v-for="(line, i) in siteConfig.profile.bio" :key="i">
-              {{ line }}<br v-if="i < siteConfig.profile.bio.length - 1" />
-            </template>
-          </p>
-          <div class="profile-card__social">
-            <a
-              v-for="item in siteConfig.profile.social"
-              :key="item.key"
-              :href="item.href"
-              :aria-label="item.label"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Icon :name="item.icon" />
-            </a>
-          </div>
+        <!-- ================= 顶部通栏：欢迎语（不放大） ================= -->
+        <GlassCard class="welcome-card" :zoom="false">
+          <h3 class="welcome-card__title">{{ welcomeText }}</h3>
+          <p class="welcome-card__time">当前时间：{{ timeText }}</p>
+          <p class="welcome-card__quote">{{ siteConfig.welcome.quote }}</p>
         </GlassCard>
 
-        <!-- ================= 中：欢迎语 + 链接 ================= -->
-        <div class="center">
-          <GlassCard class="welcome-card">
-            <h3 class="welcome-card__title">{{ welcomeText }}</h3>
-            <p class="welcome-card__time">当前时间：{{ timeText }}</p>
-            <p class="welcome-card__quote">{{ siteConfig.welcome.quote }}</p>
+        <!-- ================= 底部四卡：全部 hover 放大 ================= -->
+        <div class="cards-row">
+          <!-- 左：头像卡 -->
+          <GlassCard class="profile-card">
+            <img :src="avatar" :alt="siteConfig.profile.name" class="profile-card__avatar" />
+            <h2 class="profile-card__name">{{ siteConfig.profile.name }}</h2>
+            <p class="profile-card__bio">
+              <template v-for="(line, i) in siteConfig.profile.bio" :key="i">
+                {{ line }}<br v-if="i < siteConfig.profile.bio.length - 1" />
+              </template>
+            </p>
+            <div class="profile-card__social">
+              <a
+                v-for="item in siteConfig.profile.social"
+                :key="item.key"
+                :href="item.href"
+                :aria-label="item.label"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon :name="item.icon" />
+              </a>
+            </div>
           </GlassCard>
 
-          <div class="link-row">
-            <GlassCard
-              v-for="group in siteConfig.links"
-              :key="group.title"
-              class="link-card"
-              :zoom="false"
-            >
-              <h4 class="link-card__title">{{ group.title }}</h4>
-              <ul class="link-card__list">
-                <li v-for="item in group.items" :key="item.label">
-                  <a :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.label }}</a>
-                </li>
-              </ul>
-            </GlassCard>
-          </div>
-        </div>
-
-        <!-- ================= 右：天气卡（与头像卡等宽） ================= -->
-        <GlassCard class="weather-card">
-          <!-- 加载 / 错误 -->
-          <div v-if="isLoading || isError" class="weather-card__state">
-            <template v-if="isLoading">
-              <div class="skeleton-icon" />
-              <p class="weather-card__state-text">{{ weatherTexts.loading }}</p>
-            </template>
-            <template v-else>
-              <Icon name="mdi:help-circle-outline" class="state-icon" />
-              <p class="weather-card__state-text">{{ weatherTexts.error }}</p>
-              <button type="button" class="weather-card__retry" @click="refresh">
-                {{ weatherTexts.retry }}
-              </button>
-            </template>
-          </div>
-
-          <!-- 正常数据 -->
-          <template v-else>
-            <!-- 头部：城市在左，刷新按钮在右 -->
-            <header class="weather-card__head">
-              <span v-if="weatherDisplay.location" class="weather-card__city">
-                <Icon name="mdi:map-marker" class="pin-icon" />
-                {{ geo?.city }}
-              </span>
-              <button type="button" class="weather-card__refresh" aria-label="刷新天气" @click="refresh">
-                <Icon name="mdi:refresh" />
-              </button>
-            </header>
-
-            <!-- 主体：图标 + 温度 + 描述 + 高低温 -->
-            <div class="weather-card__hero">
-              <div v-if="weatherDisplay.icon" class="weather-card__icon-wrap">
-                <Icon :name="current?.icon ?? 'mdi:help-circle-outline'" class="weather-icon" />
-              </div>
-
-              <div class="weather-card__temp-line">
-                <span v-if="weatherDisplay.temperature" class="weather-card__temp">{{ tempText }}</span>
-                <span v-if="weatherDisplay.weatherText" class="weather-card__desc">
-                  {{ current?.weatherText }}
-                </span>
-              </div>
-
-              <p v-if="weatherDisplay.tempRange && highLowText" class="weather-card__range">
-                {{ highLowText }}
-              </p>
-            </div>
-
-            <!-- 指标格：两列，数据源没给的格子自动不渲染 -->
-            <ul v-if="stats.length" class="weather-card__stats">
-              <li v-for="s in stats" :key="s.label" class="weather-stat">
-                <Icon :name="s.icon" class="weather-stat__icon" :style="{ color: s.color }" />
-                <span class="weather-stat__text">
-                  <span class="weather-stat__label">{{ s.label }}</span>
-                  <span class="weather-stat__value">{{ s.value }}</span>
-                </span>
+          <!-- 中：链接卡（site.ts 里写几组就显示几张，自动均分宽度） -->
+          <GlassCard
+            v-for="group in siteConfig.links"
+            :key="group.title"
+            class="link-card"
+          >
+            <h4 class="link-card__title">{{ group.title }}</h4>
+            <ul class="link-card__list">
+              <li v-for="item in group.items" :key="item.label">
+                <a :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.label }}</a>
               </li>
             </ul>
+          </GlassCard>
 
-            <footer v-if="weatherDisplay.updatedAt && updatedText" class="weather-card__foot">
-              <Icon name="mdi:clock-outline" class="foot-icon" />
-              {{ updatedText }} 更新<em v-if="degraded" class="weather-card__badge">{{ weatherTexts.degraded }}</em>
-            </footer>
-          </template>
-        </GlassCard>
+          <!-- 右：天气卡 -->
+          <GlassCard class="weather-card">
+            <!-- 加载 / 错误 -->
+            <div v-if="isLoading || isError" class="weather-card__state">
+              <template v-if="isLoading">
+                <div class="skeleton-icon" />
+                <p class="weather-card__state-text">{{ weatherTexts.loading }}</p>
+              </template>
+              <template v-else>
+                <Icon name="mdi:help-circle-outline" class="state-icon" />
+                <p class="weather-card__state-text">{{ weatherTexts.error }}</p>
+                <button type="button" class="weather-card__retry" @click="refresh">
+                  {{ weatherTexts.retry }}
+                </button>
+              </template>
+            </div>
+
+            <!-- 正常数据 -->
+            <template v-else>
+              <!-- 头部：城市在左，刷新按钮在右 -->
+              <header class="weather-card__head">
+                <span v-if="weatherDisplay.location" class="weather-card__city">
+                  <Icon name="mdi:map-marker" class="pin-icon" />
+                  {{ geo?.city }}
+                </span>
+                <button type="button" class="weather-card__refresh" aria-label="刷新天气" @click="refresh">
+                  <Icon name="mdi:refresh" />
+                </button>
+              </header>
+
+              <!-- 主体：图标 + 温度 + 描述 + 高低温 -->
+              <div class="weather-card__hero">
+                <div v-if="weatherDisplay.icon" class="weather-card__icon-wrap">
+                  <Icon :name="current?.icon ?? 'mdi:help-circle-outline'" class="weather-icon" />
+                </div>
+
+                <div class="weather-card__temp-line">
+                  <span v-if="weatherDisplay.temperature" class="weather-card__temp">{{ tempText }}</span>
+                  <span v-if="weatherDisplay.weatherText" class="weather-card__desc">
+                    {{ current?.weatherText }}
+                  </span>
+                </div>
+
+                <p v-if="weatherDisplay.tempRange && highLowText" class="weather-card__range">
+                  {{ highLowText }}
+                </p>
+              </div>
+
+              <!-- 指标格：两列，数据源没给的格子自动不渲染 -->
+              <ul v-if="stats.length" class="weather-card__stats">
+                <li v-for="s in stats" :key="s.label" class="weather-stat">
+                  <Icon :name="s.icon" class="weather-stat__icon" :style="{ color: s.color }" />
+                  <span class="weather-stat__text">
+                    <span class="weather-stat__label">{{ s.label }}</span>
+                    <span class="weather-stat__value">{{ s.value }}</span>
+                  </span>
+                </li>
+              </ul>
+
+              <footer v-if="weatherDisplay.updatedAt && updatedText" class="weather-card__foot">
+                <Icon name="mdi:clock-outline" class="foot-icon" />
+                {{ updatedText }} 更新<em v-if="degraded" class="weather-card__badge">{{ weatherTexts.degraded }}</em>
+              </footer>
+            </template>
+          </GlassCard>
+        </div>
       </div>
     </main>
   </div>
@@ -283,21 +282,56 @@ onUnmounted(() => {
 }
 
 .wrapper {
-  /* 三栏互相拉伸：左右卡至少与中栏同高；内容更多时该栏自己变高，其余栏跟着拉长 */
+  /* 纵向两行：上面通栏欢迎语，下面一行卡片 */
   display: flex;
-  align-items: stretch;
+  flex-direction: column;
   gap: 20px;
   width: 100%;
   max-width: 1120px;
-  justify-content: center;
+}
+
+/* 底部一行卡片：四卡等高，宽度按内容分配 */
+.cards-row {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
 }
 
 /* 卡片外观（背景 / 圆角 / 阴影 / hover）全部由 GlassCard 提供，
    这里只写每张卡的尺寸与内部排版 */
 
+/* ---------- 顶部通栏：欢迎语 ---------- */
+.welcome-card {
+  padding: 24px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-card__title {
+  margin: 0;
+  font-size: 1.25em;
+}
+
+.welcome-card__time {
+  margin: 0;
+  font-size: 0.9em;
+  color: #555;
+  font-variant-numeric: tabular-nums;
+}
+
+.welcome-card__quote {
+  margin: 0;
+  font-size: 0.88em;
+  color: #777;
+}
+
 /* ---------- 头像卡 ---------- */
 .profile-card {
-  /* 宽度锁死 260px；高度跟随中栏，内容一律顶部对齐，多出来的高度留在底部 */
+  /* 宽度锁死 260px；高度跟随本行最高的卡，内容一律顶部对齐，多出来的高度留在底部 */
   width: 260px;
   flex: 0 0 260px;
   padding: 20px;
@@ -362,47 +396,7 @@ onUnmounted(() => {
   transform: scale(0.92);
 }
 
-/* ---------- 中栏 ---------- */
-.center {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.welcome-card {
-  padding: 20px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex: 1;
-}
-
-.welcome-card__title {
-  margin: 0 0 12px;
-  font-size: 1.15em;
-}
-
-.welcome-card__time {
-  margin: 0 0 12px;
-  font-size: 0.9em;
-  color: #555;
-  font-variant-numeric: tabular-nums;
-}
-
-.welcome-card__quote {
-  margin: 0;
-  font-size: 0.88em;
-  color: #777;
-}
-
-.link-row {
-  display: flex;
-  gap: 20px;
-}
-
+/* ---------- 链接卡 ---------- */
 .link-card {
   flex: 1;
   min-width: 0;
@@ -697,11 +691,14 @@ onUnmounted(() => {
 }
 
 /* ---------- 响应式 ---------- */
-/* 中窄屏：中栏换行到下面，头像卡与天气卡并排 */
+/* 中窄屏：底部四卡变 2×2 */
 @media (max-width: 1080px) {
   .wrapper {
+    max-width: 620px;
+  }
+
+  .cards-row {
     flex-wrap: wrap;
-    max-width: 560px;
   }
 
   .profile-card,
@@ -711,8 +708,8 @@ onUnmounted(() => {
     max-width: none;
   }
 
-  .center {
-    flex: 1 1 100%;
+  .link-card {
+    flex: 1 1 calc(50% - 10px);
   }
 }
 
@@ -723,20 +720,20 @@ onUnmounted(() => {
   }
 
   .wrapper {
-    flex-direction: column;
     gap: 15px;
     max-width: 400px;
   }
 
+  .cards-row {
+    flex-direction: column;
+    gap: 15px;
+  }
+
   .profile-card,
+  .link-card,
   .weather-card {
     width: 100%;
     flex: 0 0 auto;
-  }
-
-  .link-row {
-    flex-direction: column;
-    gap: 15px;
   }
 
   .weather-card {
