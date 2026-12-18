@@ -70,9 +70,8 @@ const stats = computed(() => {
   if (c.humidity != null) push('湿度', `${roundTemp(c.humidity)}%`, 'mdi:water-percent', '#3b82f6')
   if (c.windText) push('风力', c.windText, 'mdi:weather-windy', '#0ea5e9')
   else if (c.windSpeed != null) {
-    // 风向并进标签行（如「风力·西北风」），数值只留风速，避免窄格里被省略号截断
     const dir = windDirectionName(c.windDirection)
-    push(dir ? `风力·${dir}` : '风力', `${roundTemp(c.windSpeed)}km/h`, 'mdi:weather-windy', '#0ea5e9')
+    push('风力', `${dir ?? ''} ${roundTemp(c.windSpeed)}km/h`.trim(), 'mdi:weather-windy', '#0ea5e9')
   }
   if (c.pressure != null) push('气压', `${roundTemp(c.pressure)}hPa`, 'mdi:gauge', '#8b5cf6')
   if (c.cloudCover != null) push('云量', `${roundTemp(c.cloudCover)}%`, 'mdi:cloud-outline', '#64748b')
@@ -146,121 +145,120 @@ onUnmounted(() => {
 
     <main class="main">
       <div class="wrapper">
-        <!-- ========= 顶部通栏：左天气主体 / 中欢迎语 / 右指标（不放大） ========= -->
-        <GlassCard class="top-card" :zoom="false">
-          <!-- 左：天气主体 -->
-          <div class="top-card__weather">
-            <div v-if="isLoading || isError" class="weather-state">
-              <template v-if="isLoading">
-                <div class="skeleton-icon" />
-                <p class="weather-state__text">{{ weatherTexts.loading }}</p>
-              </template>
-              <template v-else>
-                <Icon name="mdi:help-circle-outline" class="state-icon" />
-                <p class="weather-state__text">{{ weatherTexts.error }}</p>
-                <button type="button" class="weather-retry" @click="refresh">
-                  {{ weatherTexts.retry }}
-                </button>
-              </template>
-            </div>
-
-            <template v-else>
-              <header class="weather-head">
-                <span v-if="weatherDisplay.location" class="weather-city">
-                  <Icon name="mdi:map-marker" class="pin-icon" />
-                  {{ geo?.city }}
-                </span>
-                <button type="button" class="weather-refresh" aria-label="刷新天气" @click="refresh">
-                  <Icon name="mdi:refresh" />
-                </button>
-              </header>
-
-              <div class="weather-hero">
-                <div v-if="weatherDisplay.icon" class="weather-icon-wrap">
-                  <Icon :name="current?.icon ?? 'mdi:help-circle-outline'" class="weather-icon" />
-                </div>
-
-                <div class="weather-temp-line">
-                  <span v-if="weatherDisplay.temperature" class="weather-temp">{{ tempText }}</span>
-                  <span v-if="weatherDisplay.weatherText" class="weather-desc">
-                    {{ current?.weatherText }}
-                  </span>
-                </div>
-
-                <p v-if="weatherDisplay.tempRange && highLowText" class="weather-range">
-                  {{ highLowText }}
-                </p>
-              </div>
+        <!-- ================= 左：头像卡 ================= -->
+        <!-- align-self:center 只作用于本卡：数量少时回到中间，不再被拉伸到与中栏同高 -->
+        <GlassCard class="profile-card">
+          <img :src="avatar" :alt="siteConfig.profile.name" class="profile-card__avatar" />
+          <h2 class="profile-card__name">{{ siteConfig.profile.name }}</h2>
+          <p class="profile-card__bio">
+            <template v-for="(line, i) in siteConfig.profile.bio" :key="i">
+              {{ line }}<br v-if="i < siteConfig.profile.bio.length - 1" />
             </template>
-          </div>
-
-          <!-- 中：欢迎语 -->
-          <div class="top-card__welcome">
-            <h3 class="welcome-title">{{ welcomeText }}</h3>
-            <p class="welcome-time">当前时间：{{ timeText }}</p>
-            <p class="welcome-quote">{{ siteConfig.welcome.quote }}</p>
-          </div>
-
-          <!-- 右：天气指标格 + 更新时间 -->
-          <div class="top-card__stats">
-            <template v-if="!isLoading && !isError">
-              <ul v-if="stats.length" class="weather-stats">
-                <li v-for="s in stats" :key="s.label" class="weather-stat">
-                  <Icon :name="s.icon" class="weather-stat__icon" :style="{ color: s.color }" />
-                  <span class="weather-stat__text">
-                    <span class="weather-stat__label">{{ s.label }}</span>
-                    <span class="weather-stat__value">{{ s.value }}</span>
-                  </span>
-                </li>
-              </ul>
-
-              <footer v-if="weatherDisplay.updatedAt && updatedText" class="weather-foot">
-                <Icon name="mdi:clock-outline" class="foot-icon" />
-                {{ updatedText }} 更新<em v-if="degraded" class="weather-badge">{{ weatherTexts.degraded }}</em>
-              </footer>
-            </template>
+          </p>
+          <div class="profile-card__social">
+            <a
+              v-for="item in siteConfig.profile.social"
+              :key="item.key"
+              :href="item.href"
+              :aria-label="item.label"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon :name="item.icon" />
+            </a>
           </div>
         </GlassCard>
 
-        <!-- ================= 底部卡片：全部 hover 放大 ================= -->
-        <div class="cards-row">
-          <!-- 左：头像卡 -->
-          <GlassCard class="profile-card">
-            <img :src="avatar" :alt="siteConfig.profile.name" class="profile-card__avatar" />
-            <h2 class="profile-card__name">{{ siteConfig.profile.name }}</h2>
-            <p class="profile-card__bio">
-              <template v-for="(line, i) in siteConfig.profile.bio" :key="i">
-                {{ line }}<br v-if="i < siteConfig.profile.bio.length - 1" />
-              </template>
-            </p>
-            <div class="profile-card__social">
-              <a
-                v-for="item in siteConfig.profile.social"
-                :key="item.key"
-                :href="item.href"
-                :aria-label="item.label"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Icon :name="item.icon" />
-              </a>
-            </div>
+        <!-- ================= 中：欢迎语 + 链接 ================= -->
+        <div class="center">
+          <GlassCard class="welcome-card">
+            <h3 class="welcome-card__title">{{ welcomeText }}</h3>
+            <p class="welcome-card__time">当前时间：{{ timeText }}</p>
+            <p class="welcome-card__quote">{{ siteConfig.welcome.quote }}</p>
           </GlassCard>
 
-          <!-- 中/右：链接卡（site.ts 里写几组就显示几张，自动均分宽度） -->
-          <GlassCard
-            v-for="group in siteConfig.links"
-            :key="group.title"
-            class="link-card"
-          >
-            <h4 class="link-card__title">{{ group.title }}</h4>
-            <ul class="link-card__list">
-              <li v-for="item in group.items" :key="item.label">
-                <a :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.label }}</a>
+          <div class="link-row">
+            <GlassCard
+              v-for="group in siteConfig.links"
+              :key="group.title"
+              class="link-card"
+              :zoom="false"
+            >
+              <h4 class="link-card__title">{{ group.title }}</h4>
+              <ul class="link-card__list">
+                <li v-for="item in group.items" :key="item.label">
+                  <a :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.label }}</a>
+                </li>
+              </ul>
+            </GlassCard>
+          </div>
+        </div>
+
+        <!-- ================= 右：天气卡（与头像卡等宽） ================= -->
+        <GlassCard class="weather-card">
+          <!-- 加载 / 错误 -->
+          <div v-if="isLoading || isError" class="weather-card__state">
+            <template v-if="isLoading">
+              <div class="skeleton-icon" />
+              <p class="weather-card__state-text">{{ weatherTexts.loading }}</p>
+            </template>
+            <template v-else>
+              <Icon name="mdi:help-circle-outline" class="state-icon" />
+              <p class="weather-card__state-text">{{ weatherTexts.error }}</p>
+              <button type="button" class="weather-card__retry" @click="refresh">
+                {{ weatherTexts.retry }}
+              </button>
+            </template>
+          </div>
+
+          <!-- 正常数据 -->
+          <template v-else>
+            <!-- 头部：城市在左，刷新按钮在右 -->
+            <header class="weather-card__head">
+              <span v-if="weatherDisplay.location" class="weather-card__city">
+                <Icon name="mdi:map-marker" class="pin-icon" />
+                {{ geo?.city }}
+              </span>
+              <button type="button" class="weather-card__refresh" aria-label="刷新天气" @click="refresh">
+                <Icon name="mdi:refresh" />
+              </button>
+            </header>
+
+            <!-- 主体：图标 + 温度 + 描述 + 高低温 -->
+            <div class="weather-card__hero">
+              <div v-if="weatherDisplay.icon" class="weather-card__icon-wrap">
+                <Icon :name="current?.icon ?? 'mdi:help-circle-outline'" class="weather-icon" />
+              </div>
+
+              <div class="weather-card__temp-line">
+                <span v-if="weatherDisplay.temperature" class="weather-card__temp">{{ tempText }}</span>
+                <span v-if="weatherDisplay.weatherText" class="weather-card__desc">
+                  {{ current?.weatherText }}
+                </span>
+              </div>
+
+              <p v-if="weatherDisplay.tempRange && highLowText" class="weather-card__range">
+                {{ highLowText }}
+              </p>
+            </div>
+
+            <!-- 指标格：两列，数据源没给的格子自动不渲染 -->
+            <ul v-if="stats.length" class="weather-card__stats">
+              <li v-for="s in stats" :key="s.label" class="weather-stat">
+                <Icon :name="s.icon" class="weather-stat__icon" :style="{ color: s.color }" />
+                <span class="weather-stat__text">
+                  <span class="weather-stat__label">{{ s.label }}</span>
+                  <span class="weather-stat__value">{{ s.value }}</span>
+                </span>
               </li>
             </ul>
-          </GlassCard>
-        </div>
+
+            <footer v-if="weatherDisplay.updatedAt && updatedText" class="weather-card__foot">
+              <Icon name="mdi:clock-outline" class="foot-icon" />
+              {{ updatedText }} 更新<em v-if="degraded" class="weather-card__badge">{{ weatherTexts.degraded }}</em>
+            </footer>
+          </template>
+        </GlassCard>
       </div>
     </main>
   </div>
@@ -285,88 +283,21 @@ onUnmounted(() => {
 }
 
 .wrapper {
-  /* 纵向两行：上面通栏欢迎语，下面一行卡片 */
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  max-width: 1120px;
-}
-
-/* 底部一行卡片：四卡等高，宽度按内容分配 */
-.cards-row {
+  /* 三栏互相拉伸：左右卡至少与中栏同高；内容更多时该栏自己变高，其余栏跟着拉长 */
   display: flex;
   align-items: stretch;
   gap: 20px;
+  width: 100%;
+  max-width: 1120px;
+  justify-content: center;
 }
 
 /* 卡片外观（背景 / 圆角 / 阴影 / hover）全部由 GlassCard 提供，
    这里只写每张卡的尺寸与内部排版 */
 
-/* ---------- 顶部通栏：左天气主体 / 中欢迎语 / 右指标 ---------- */
-.top-card {
-  /* 三栏：天气主体 | 欢迎语 | 指标格，中间栏占剩余空间 */
-  display: grid;
-  grid-template-columns: 1fr 1.2fr 1fr;
-  align-items: stretch;
-  gap: 20px;
-  padding: 18px 20px;
-}
-
-/* 左：天气主体 */
-.top-card__weather {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  text-align: center;
-}
-
-/* 中：欢迎语 */
-.top-card__welcome {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-  min-width: 0;
-  /* 两侧用虚线隔开，像分栏的仪表盘 */
-  border-left: 1px dashed rgba(0, 0, 0, 0.08);
-  border-right: 1px dashed rgba(0, 0, 0, 0.08);
-  padding: 0 16px;
-}
-
-.welcome-title {
-  margin: 0;
-  font-size: 1.2em;
-}
-
-.welcome-time {
-  margin: 0;
-  font-size: 0.88em;
-  color: #555;
-  font-variant-numeric: tabular-nums;
-}
-
-.welcome-quote {
-  margin: 0;
-  font-size: 0.86em;
-  color: #777;
-}
-
-/* 右：指标格 */
-.top-card__stats {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-}
-
 /* ---------- 头像卡 ---------- */
 .profile-card {
-  /* 宽度锁死 260px；高度跟随本行最高的卡，内容一律顶部对齐，多出来的高度留在底部 */
+  /* 宽度锁死 260px；高度跟随中栏，内容一律顶部对齐，多出来的高度留在底部 */
   width: 260px;
   flex: 0 0 260px;
   padding: 20px;
@@ -431,7 +362,47 @@ onUnmounted(() => {
   transform: scale(0.92);
 }
 
-/* ---------- 链接卡 ---------- */
+/* ---------- 中栏 ---------- */
+.center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.welcome-card {
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+}
+
+.welcome-card__title {
+  margin: 0 0 12px;
+  font-size: 1.15em;
+}
+
+.welcome-card__time {
+  margin: 0 0 12px;
+  font-size: 0.9em;
+  color: #555;
+  font-variant-numeric: tabular-nums;
+}
+
+.welcome-card__quote {
+  margin: 0;
+  font-size: 0.88em;
+  color: #777;
+}
+
+.link-row {
+  display: flex;
+  gap: 20px;
+}
+
 .link-card {
   flex: 1;
   min-width: 0;
@@ -477,19 +448,31 @@ onUnmounted(() => {
   color: var(--primary);
 }
 
-/* ---------- 天气区域（顶部通栏内） ---------- */
+/* ---------- 天气卡 ---------- */
+.weather-card {
+  width: 260px;
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  position: relative;
+  /* 上/下内边距比左右略大：与头像卡排在一起时视觉重心更稳 */
+  padding: 16px 18px 18px;
+}
+
 /* 头部：城市靠左，刷新按钮靠右，底部一条细分隔线 */
-.weather-head {
+.weather-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-height: 26px;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
   border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
 }
 
-.weather-city {
+.weather-card__city {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -504,24 +487,22 @@ onUnmounted(() => {
 }
 
 /* 主体：图标在上，温度 + 描述并排，高低温一行 */
-.weather-hero {
+.weather-card__hero {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  flex: 1;
-  justify-content: center;
 }
 
-.weather-icon-wrap {
-  height: 54px;
+.weather-card__icon-wrap {
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .weather-icon {
-  font-size: 50px;
+  font-size: 54px;
   color: var(--primary);
   animation: float 3s ease-in-out infinite;
 }
@@ -532,26 +513,26 @@ onUnmounted(() => {
 }
 
 /* 温度与描述基线对齐，比上下堆叠更紧凑 */
-.weather-temp-line {
+.weather-card__temp-line {
   display: flex;
   align-items: baseline;
   justify-content: center;
   gap: 6px;
 }
 
-.weather-temp {
-  font-size: 2.45rem;
+.weather-card__temp {
+  font-size: 2.55rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.weather-desc {
+.weather-card__desc {
   font-size: 1em;
   color: #555;
 }
 
-.weather-range {
+.weather-card__range {
   margin: 4px 0 0;
   font-size: 0.85em;
   color: #888;
@@ -559,13 +540,14 @@ onUnmounted(() => {
 }
 
 /* 指标格：两列，每格左侧彩色小图标 + 标签 + 数值 */
-.weather-stats {
+.weather-card__stats {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 10px 0 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 8px;
+  gap: 6px 8px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.08);
 }
 
 .weather-stat {
@@ -612,13 +594,12 @@ onUnmounted(() => {
 }
 
 /* 页脚：更新时间 */
-.weather-foot {
+.weather-card__foot {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding-top: 6px;
-  border-top: 1px dashed rgba(0, 0, 0, 0.08);
+  padding-top: 8px;
   font-size: 0.72em;
   color: #999;
   font-variant-numeric: tabular-nums;
@@ -628,7 +609,7 @@ onUnmounted(() => {
   font-size: 13px;
 }
 
-.weather-badge {
+.weather-card__badge {
   margin-left: 4px;
   font-size: 0.95em;
   font-style: normal;
@@ -642,7 +623,7 @@ onUnmounted(() => {
 }
 
 /* 加载 / 错误态 */
-.weather-state {
+.weather-card__state {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -651,7 +632,7 @@ onUnmounted(() => {
   flex: 1;
 }
 
-.weather-state__text {
+.weather-card__state-text {
   margin: 0;
   font-size: 0.85em;
   color: #888;
@@ -672,7 +653,7 @@ onUnmounted(() => {
   100% { background-position: 0 50%; }
 }
 
-.weather-retry {
+.weather-card__retry {
   margin-top: 4px;
   padding: 5px 12px;
   font-size: 0.8em;
@@ -684,13 +665,13 @@ onUnmounted(() => {
   transition: background 0.2s, color 0.2s;
 }
 
-.weather-retry:hover {
+.weather-card__retry:hover {
   background: var(--primary);
   color: #fff;
 }
 
 /* 刷新按钮：头部右侧的小圆钮 */
-.weather-refresh {
+.weather-card__refresh {
   flex: 0 0 auto;
   /* 圆形灰色小底，让按钮在背景图上也看得清 */
   width: 26px;
@@ -709,51 +690,29 @@ onUnmounted(() => {
   transition: color 0.2s, background-color 0.2s, transform 0.4s;
 }
 
-.weather-refresh:hover {
+.weather-card__refresh:hover {
   color: var(--primary);
   background: rgba(0, 0, 0, 0.09);
   transform: rotate(180deg);
 }
 
 /* ---------- 响应式 ---------- */
-/* 中窄屏：顶部三栏改上下堆叠（天气主体 + 指标并排，欢迎语在中间），底部链接卡换行 */
+/* 中窄屏：中栏换行到下面，头像卡与天气卡并排 */
 @media (max-width: 1080px) {
   .wrapper {
-    max-width: 620px;
-  }
-
-  .top-card {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .top-card__weather {
-    grid-column: 1;
-  }
-
-  .top-card__stats {
-    grid-column: 2;
-  }
-
-  .top-card__welcome {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    border-left: none;
-    border-right: none;
-    border-top: 1px dashed rgba(0, 0, 0, 0.08);
-    padding: 14px 0 0;
-  }
-
-  .cards-row {
     flex-wrap: wrap;
+    max-width: 560px;
   }
 
-  .profile-card {
-    flex: 1 1 100%;
-    width: auto;
-  }
-
-  .link-card {
+  .profile-card,
+  .weather-card {
     flex: 1 1 calc(50% - 10px);
+    width: auto;
+    max-width: none;
+  }
+
+  .center {
+    flex: 1 1 100%;
   }
 }
 
@@ -764,43 +723,34 @@ onUnmounted(() => {
   }
 
   .wrapper {
+    flex-direction: column;
     gap: 15px;
     max-width: 400px;
   }
 
-  .top-card {
-    grid-template-columns: 1fr;
-    padding: 16px;
+  .profile-card,
+  .weather-card {
+    width: 100%;
+    flex: 0 0 auto;
   }
 
-  .top-card__weather,
-  .top-card__stats,
-  .top-card__welcome {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .top-card__welcome {
-    border-top: 1px dashed rgba(0, 0, 0, 0.08);
-    border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
-    padding: 12px 0;
-  }
-
-  .cards-row {
+  .link-row {
     flex-direction: column;
     gap: 15px;
   }
 
-  .profile-card,
-  .link-card {
-    width: 100%;
-    flex: 0 0 auto;
+  .weather-card {
+    order: -1; /* 移动端天气提到欢迎语之前 */
+  }
+
+  .profile-card {
+    order: -2;
   }
 }
 
 @media (max-width: 360px) {
-  .weather-temp {
-    font-size: 2.1rem;
+  .weather-card__temp {
+    font-size: 2.2rem;
   }
 }
 </style>
