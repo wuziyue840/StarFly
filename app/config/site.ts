@@ -40,15 +40,15 @@ export const siteConfig = {
 
   // ---------- 左侧头像卡 ----------
   profile: {
-    name: '倾听风雨の星空',
+    name: '倾听风雨在此！',
     /** 简介，一项一行 */
-    bio: ['这里是你的简介第一行', '这里是你的简介第二行'],
+    bio: ['欢迎来到我的星空！', '只是一个存活于科技边缘的***'],
     /** 社交图标。一行最多 5 个并居中，超过自动换行；
         写几个显示几个，不限制行数，卡片高度随行数增长，宽度不变 */
     social: [
-      { key: 'github', icon: 'simple-icons:github', label: 'GitHub', href: 'https://github.com/TGBUG' },
-      { key: 'bilibili', icon: 'simple-icons:bilibili', label: 'Bilibili', href: 'https://space.bilibili.com/3546621197421225' },
-      { key: 'qq', icon: 'simple-icons:qq', label: 'QQ', href: 'https://3770955706.qzone.qq.com' },
+      { key: 'github', icon: 'simple-icons:github', label: 'GitHub', href: 'https://github.com/wuziyue840' },
+      { key: 'bilibili', icon: 'simple-icons:bilibili', label: 'Bilibili', href: 'https://space.bilibili.com/3546579122260606' },
+      { key: 'netease', icon: 'simple-icons:neteasecloudmusic', label: '网易云音乐', href: 'https://music.163.com/playlist?id=17434341261' },
     ] as SocialLink[],
   },
 
@@ -71,17 +71,14 @@ export const siteConfig = {
     {
       title: 'My WebSite',
       items: [
-        { label: 'OpenList资源站', href: 'https://openlist.tgbug.cn' },
-        { label: 'Blog', href: 'https://blog.tgbug.cn' },
-        { label: '节点监控', href: 'https://status.tgbug.cn/status/tgbug' },
+        { label: 'Blog', href: 'https://blog.qtfyu.top' },
+        { label: '节点监控', href: 'https://status.qtfyu.top' },
       ],
     },
     {
-      title: '友情链接',
+      title: '友链',
       items: [
-        { label: 'MSL', href: 'https://mslx.mslmc.cn' },
-        { label: 'MSLX', href: 'https://www.mslmc.cn' },
-        { label: 'ChmlFRP', href: 'https://chmlfrp.cn' },
+        { label: 'TGBUG', href: 'https://tgbug.cn/' },
       ],
     },
   ] as LinkGroup[],
