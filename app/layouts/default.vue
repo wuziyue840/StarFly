@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { siteConfig } from '~/config/site'
 
-// 起始年份：本站从 2026 年开始
-const startYear = 2026
 const currentYear = new Date().getFullYear()
 const yearText = computed(() =>
-  currentYear <= startYear ? String(startYear) : `${startYear}~${currentYear}`,
+  currentYear <= siteConfig.footer.startYear
+    ? String(siteConfig.footer.startYear)
+    : `${siteConfig.footer.startYear}~${currentYear}`,
 )
 
-// 本站上线时间（改成你自己的实际上线日期）
-const startTime = new Date('2026-06-02T12:12:12').getTime()
+// 本站上线时间（配置在 app/config/site.ts 的 footer.onlineTime）
+const startTime = new Date(siteConfig.footer.onlineTime).getTime()
 const uptime = ref('0天 0时 0分 0秒')
 let timer: ReturnType<typeof setInterval> | undefined
 
