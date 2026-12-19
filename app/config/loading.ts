@@ -13,6 +13,6 @@ export const loadingConfig = {
   /** 遮罩底色 */
   background: '#ffffff',
 
-  /** 页面加载完成后的淡出时长（毫秒），和 tgbug 一样是 500 */
+  /** 页面加载完成后的淡出时长（毫秒）*/
   fadeDuration: 500,
 }
