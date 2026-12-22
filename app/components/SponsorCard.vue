@@ -1,21 +1,85 @@
 <!--
-  赞助方卡片
-  作用：展示单个赞助方（logo + 主文案 + 副文案），点击跳转。
+  赞助方卡片，两种模式，由 site.ts 决定：
 
-  数据来源：site.ts 的 sponsors 数组，每项渲染一张本组件。
-  卡片底色 / 圆角 / 阴影 / hover 全部由 GlassCard 提供，
-  这里只写卡片内部排版与尺寸。
+  1. 手写模式（默认）：用 item.logo / title / desc 自己排版，样式跟着本站设计走。
+  2. H5 模式：item.h5 填了官方卡片脚本链接（如
+     https://cloud.lecway.com/yunapi/affcard/index.js?aff=XXXX），
+     卡片改用 iframe 承载该脚本，文案与 logo 全部由对方脚本提供，本地字段忽略。
 
+  为什么用 iframe：官方脚本是 document.write，只能写进解析期的文档流。
+  放进 iframe 的 srcdoc 里，就写进 iframe 自己那份文档，不会覆盖整页。
+  （srcdoc 与父页同源，所以能读 contentDocument 自动量高度。）
+
+  卡片底色 / 圆角 / 阴影 / hover 由 GlassCard 提供，这里只写内部排版。
   放在 index.vue 的 .sponsor-row 里，外层负责居中与换行。
 -->
 <script setup lang="ts">
 import type { SponsorItem } from '~/config/site'
 
-defineProps<{ item: SponsorItem }>()
+const props = defineProps<{ item: SponsorItem }>()
+
+/** 配了 h5 链接就走官方卡片，其余字段不再使用 */
+const isH5 = computed(() => Boolean(props.item.h5))
+
+/** 拼出 iframe 内的最小 HTML：把 "脚本地址?aff=xxx" 里的 aff 转成脚本要的 data-aff */
+const h5Doc = computed(() => {
+  const raw = props.item.h5
+  if (!raw) return ''
+  const [src, query = ''] = raw.split('?')
+  const aff = new URLSearchParams(query).get('aff') ?? ''
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+  // 内联样式把官方卡片的白底和阴影去掉，让它融进 GlassCard，不出现双层卡片
+  const css = [
+    'html,body{margin:0;padding:0;background:transparent}',
+    'a{background:transparent!important;box-shadow:none!important}',
+  ].join('')
+  // 注意 <\/script> 必须转义，否则会提前结束本 SFC 的 script 块
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head>`
+    + `<body><script src="${esc(src)}" data-aff="${esc(aff)}"><\/script></body></html>`
+})
+
+const frame = ref<HTMLIFrameElement | null>(null)
+/** iframe 的实际内容高度，量到之前先用兜底值占位 */
+const frameHeight = ref(0)
+let observer: ResizeObserver | null = null
+
+/** 读 iframe 文档高度（同源可直接访问） */
+function measure() {
+  const doc = frame.value?.contentDocument
+  if (!doc) return
+  const height = Math.ceil(doc.documentElement.scrollHeight)
+  if (height > 0) frameHeight.value = height
+}
+
+/** 脚本执行完才量得到真实高度；图片/字体迟到时靠 ResizeObserver 补量 */
+function onFrameLoad() {
+  measure()
+  const doc = frame.value?.contentDocument
+  if (!doc) return
+  observer?.disconnect()
+  observer = new ResizeObserver(measure)
+  observer.observe(doc.documentElement)
+}
+
+onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <GlassCard class="sponsor-card" :zoom="false">
+  <!-- H5 模式：整卡交给官方脚本渲染 -->
+  <GlassCard v-if="isH5" class="sponsor-card sponsor-card--h5" :zoom="false">
+    <iframe
+      ref="frame"
+      class="sponsor-card__frame"
+      :srcdoc="h5Doc"
+      :style="{ height: `${frameHeight || 64}px` }"
+      title="赞助方"
+      loading="lazy"
+      @load="onFrameLoad"
+    />
+  </GlassCard>
+
+  <!-- 手写模式：logo + 文案，点击整卡跳转 -->
+  <GlassCard v-else class="sponsor-card" :zoom="false">
     <a
       class="sponsor-card__link"
       :href="item.href"
@@ -87,9 +151,33 @@ defineProps<{ item: SponsorItem }>()
   word-break: break-word;
 }
 
+/* ---------- H5 模式 ---------- */
+.sponsor-card--h5 {
+  /* 官方卡片自带 max-width:560px 的设计，塞进五等分的小格子会被挤成多行，
+     所以这里不参与列宽均分，按官方设计宽度铺开、由外层居中 */
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: 560px;
+  /* 内边距交给 iframe 里的官方卡片，外层不重复留白 */
+  padding: 0;
+  overflow: hidden;
+}
+
+.sponsor-card__frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
 @media (max-width: 640px) {
   .sponsor-card {
     padding: 8px 10px;
+  }
+
+  .sponsor-card--h5 {
+    padding: 0;
   }
 
   .sponsor-card__link {
