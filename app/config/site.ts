@@ -23,6 +23,21 @@ export interface LinkGroup {
   items: { label: string; href: string }[]
 }
 
+export interface SponsorItem {
+  /** 稳定标识，同时用作列表 key */
+  key: string
+  /** 赞助方名称，用于 logo 的 alt */
+  name: string
+  /** 主文案 */
+  title: string
+  /** 副文案，不填则不显示 */
+  desc?: string
+  /** 点击跳转链接 */
+  href: string
+  /** logo 地址，不填则不显示 logo 区 */
+  logo?: string
+}
+
 export const siteConfig = {
   /**
    * 主色。填预设名（emerald / violet / blue / rose / amber），或直接填色值如 '#8b5cf6'。
@@ -90,6 +105,29 @@ export const siteConfig = {
       ],
     },
   ] as LinkGroup[],
+
+  // ---------- 三栏下方赞助区 ----------
+  /**
+   * 一行最多显示几张赞助卡（可调）。
+   * 卡片宽度按这个值均分整行；窄屏会自动降为更少列数：
+   * ≤1080px 三列、≤640px 两列、≤360px 单列。
+   */
+  sponsorsPerRow: 5,
+
+  /**
+   * 赞助方列表。数组为空则不渲染整块赞助区，页面不会留空白。
+   * 多个赞助方会自动并排 / 换行，整体始终水平居中。
+   */
+  sponsors: [
+    {
+      key: 'lecway',
+      name: '联维云',
+      title: '本项目由联维云提供支持',
+      desc: '为广大创业者及学生提供安全有保障的云服务！',
+      href: 'https://cloud.lecway.com/aff/UFNXXEQU',
+      logo: '/lecway/logo.png',
+    },
+  ] as SponsorItem[],
 }
 
 /** 把 color 解析成色值。预设名查表，不是预设名就当色值直接用 */

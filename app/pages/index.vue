@@ -260,6 +260,16 @@ onUnmounted(() => {
           </template>
         </GlassCard>
       </div>
+
+      <!-- ================= 三栏下方：赞助区 ================= -->
+      <!-- 数组为空时整块不渲染；列数由 site.ts 的 sponsorsPerRow 控制 -->
+      <div
+        v-if="siteConfig.sponsors.length"
+        class="sponsor-row"
+        :style="{ '--sponsor-cols-base': siteConfig.sponsorsPerRow }"
+      >
+        <SponsorCard v-for="s in siteConfig.sponsors" :key="s.key" :item="s" />
+      </div>
     </main>
   </div>
 </template>
@@ -275,9 +285,12 @@ onUnmounted(() => {
 
 .main {
   flex: 1;
+  /* 纵向排列：三栏在上，赞助区在下，整体垂直居中 */
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 20px;
   padding: 40px 20px;
   min-width: 320px;
 }
@@ -290,6 +303,23 @@ onUnmounted(() => {
   width: 100%;
   max-width: 1120px;
   justify-content: center;
+}
+
+/* ---------- 赞助区（三栏下方） ---------- */
+.sponsor-row {
+  /* 列数由 site.ts 的 sponsorsPerRow 通过内联 --sponsor-cols-base 传入；
+     卡片按 (100% - 间距) / 列数 均分，一行正好 N 张，整体居中。
+     窄屏在下面的媒体查询里降列，避免卡片过窄 */
+  --sponsor-gap: 12px;
+  --sponsor-cols: var(--sponsor-cols-base, 5);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sponsor-gap);
+  width: 100%;
+  max-width: 1120px;
 }
 
 /* 卡片外观（背景 / 圆角 / 阴影 / hover）全部由 GlassCard 提供，
@@ -704,6 +734,12 @@ onUnmounted(() => {
     max-width: 560px;
   }
 
+  /* 赞助区跟随三栏收缩，保持同宽；一行最多两张，避免卡片过窄把文字挤成多行 */
+  .sponsor-row {
+    max-width: 560px;
+    --sponsor-cols: min(var(--sponsor-cols-base, 5), 2);
+  }
+
   .profile-card,
   .weather-card {
     flex: 1 1 calc(50% - 10px);
@@ -726,6 +762,12 @@ onUnmounted(() => {
     flex-direction: column;
     gap: 15px;
     max-width: 400px;
+  }
+
+  /* 赞助区与三栏同宽；移动端一行一张，宽度足够文字才不折行、卡片才矮 */
+  .sponsor-row {
+    max-width: 400px;
+    --sponsor-cols: 1;
   }
 
   .profile-card,
