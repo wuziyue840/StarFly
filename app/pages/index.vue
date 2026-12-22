@@ -285,11 +285,12 @@ onUnmounted(() => {
 
 .main {
   flex: 1;
-  /* 纵向排列：三栏在上，赞助区在下，整体垂直居中 */
-  display: flex;
-  flex-direction: column;
+  /* 三行网格：上下两条 1fr 自动等分剩余空间，三栏正好垂直居中；
+     赞助区放在第三行顶部（三栏下方），不参与居中计算 */
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
   align-items: center;
-  justify-content: center;
   gap: 20px;
   padding: 40px 20px;
   min-width: 320px;
@@ -297,6 +298,7 @@ onUnmounted(() => {
 
 .wrapper {
   /* 三栏互相拉伸：左右卡至少与中栏同高；内容更多时该栏自己变高，其余栏跟着拉长 */
+  grid-row: 2;
   display: flex;
   align-items: stretch;
   gap: 20px;
@@ -312,6 +314,10 @@ onUnmounted(() => {
      窄屏在下面的媒体查询里降列，避免卡片过窄 */
   --sponsor-gap: 12px;
   --sponsor-cols: var(--sponsor-cols-base, 5);
+
+  grid-row: 3;
+  /* 贴着三栏下方，不随第三行高度居中 */
+  align-self: start;
 
   display: flex;
   flex-wrap: wrap;
