@@ -92,6 +92,10 @@ pnpm preview
 | `pnpm build` | 构建 SSR 生产版本 |
 | `pnpm generate` | 生成纯静态站点到 `dist/` |
 | `pnpm preview` | 预览构建后的站点 |
+| `pnpm lint` | ESLint 检查（只检查，不改文件） |
+| `pnpm lint:fix` | ESLint 自动修复（需要统一格式时手动跑） |
+| `pnpm typecheck` | TypeScript 类型检查 |
+| `pnpm check` | lint + typecheck + generate 一条命令全量检查 |
 | `pnpm postinstall` | Nuxt 初始化（安装依赖后自动执行） |
 
 ---
@@ -156,6 +160,23 @@ StarFly/
 | `nuxt.config.ts` | `icon.clientBundle.icons` | 新增图标时同步补充图标清单 |
 
 > 本站在线时间默认为 `2026-12-19T22:00:00`，页脚「本站已在线」会从该时间开始计时。
+
+---
+
+## 🏷️ 版本号规范
+
+版本号四段：`大版本.小版本.新功能.补丁`。
+
+| 段 | 含义 | 示例 |
+| --- | --- | --- |
+| 大版本 | 架构、布局或整体大改 | `1.0.0.0` → `2.0.0.0` |
+| 小版本 | 阶段性里程碑 / 成批功能，平时为 0 | `1.0.x.x` → `1.1.0.0` |
+| 新功能 | 该版本内新增功能 | `1.1.1.0` |
+| 补丁 | 同版本内修复或小调整 | `1.0.2.1` → `1.0.2.2` |
+
+发版三步：① 提交改动本身 ② 在 `CHANGELOG.md` 写对应版本记录 ③ 单独提交 `CHANGELOG.md`，文案 `正式版本x.y.z.w`。
+
+开发约定与改动必须跑的检查见 [`docs/开发指南.md`](docs/开发指南.md)。
 
 ---
 
