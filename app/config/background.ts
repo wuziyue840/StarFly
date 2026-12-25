@@ -6,7 +6,7 @@ export const backgroundConfig = {
 
   // 不随机时，按屏幕方向使用的默认背景图文件名
   defaultByOrientation: {
-    portrait: 'm1.avif',     // 竖屏默认（手机竖屏竖构图）
+    portrait: 'm1.avif', // 竖屏默认（手机竖屏竖构图）
     landscape: 'cover.avif', // 横屏默认（电脑/横屏场景）
   },
 }

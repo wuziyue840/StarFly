@@ -34,13 +34,14 @@ function readCache<T>(key: string, ttl: number): T | null {
   try {
     const raw = localStorage.getItem(key)
     if (!raw) return null
-    const { data, timestamp } = JSON.parse(raw) as { data: T; timestamp: number }
+    const { data, timestamp } = JSON.parse(raw) as { data: T, timestamp: number }
     if (Date.now() - timestamp > ttl) {
       localStorage.removeItem(key)
       return null
     }
     return data
-  } catch {
+  }
+  catch {
     return null
   }
 }
@@ -48,7 +49,8 @@ function readCache<T>(key: string, ttl: number): T | null {
 function writeCache<T>(key: string, data: T) {
   try {
     localStorage.setItem(key, JSON.stringify({ data, timestamp: Date.now() }))
-  } catch {
+  }
+  catch {
     // 隐私模式或配额满，忽略
   }
 }
@@ -60,7 +62,8 @@ async function fetchJson<T>(url: string): Promise<T> {
     const res = await fetch(url, { signal: controller.signal })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return (await res.json()) as T
-  } finally {
+  }
+  finally {
     clearTimeout(timer)
   }
 }
@@ -79,17 +82,19 @@ async function locateByIp(): Promise<GeoLocation | null> {
     }>('https://ipwho.is/')
     if (!data.success || !data.city || data.latitude == null || data.longitude == null) return null
     return { city: data.city, latitude: data.latitude, longitude: data.longitude }
-  } catch {
+  }
+  catch {
     // 换备用定位源
   }
 
   try {
-    const data = await fetchJson<{ city?: string; lat?: number; lon?: number }>(
+    const data = await fetchJson<{ city?: string, lat?: number, lon?: number }>(
       'https://api.ipapi.is/',
     )
     if (!data.city || data.lat == null || data.lon == null) return null
     return { city: data.city, latitude: data.lat, longitude: data.lon }
-  } catch {
+  }
+  catch {
     return null
   }
 }
@@ -102,13 +107,14 @@ async function locateByCityName(name: string): Promise<GeoLocation | null> {
     url.searchParams.set('count', '1')
     url.searchParams.set('language', 'zh')
     url.searchParams.set('format', 'json')
-    const data = await fetchJson<{ results?: { latitude: number; longitude: number }[] }>(
+    const data = await fetchJson<{ results?: { latitude: number, longitude: number }[] }>(
       url.toString(),
     )
     const hit = data.results?.[0]
     if (!hit) return null
     return { city: name, latitude: hit.latitude, longitude: hit.longitude }
-  } catch {
+  }
+  catch {
     return null
   }
 }
@@ -193,13 +199,13 @@ async function loadFromOpenMeteo(loc: GeoLocation): Promise<CurrentWeather | nul
   url.searchParams.set(
     'daily',
     [
-'temperature_2m_max',
-    'temperature_2m_min',
-    'precipitation_probability_max',
-    'precipitation_sum',
-    'uv_index_max',
-    'sunrise',
-    'sunset',
+      'temperature_2m_max',
+      'temperature_2m_min',
+      'precipitation_probability_max',
+      'precipitation_sum',
+      'uv_index_max',
+      'sunrise',
+      'sunset',
     ].join(','),
   )
   url.searchParams.set('timezone', 'auto')
@@ -235,7 +241,8 @@ async function loadFromOpenMeteo(loc: GeoLocation): Promise<CurrentWeather | nul
       sunrise: hhmm(d?.sunrise?.[0]),
       sunset: hhmm(d?.sunset?.[0]),
     }
-  } catch {
+  }
+  catch {
     return null
   }
 }
@@ -257,7 +264,7 @@ interface UapisResponse {
   uv?: number
   precipitation?: number
   aqi?: number
-  forecast?: { sunrise?: string; sunset?: string; pop?: number }[]
+  forecast?: { sunrise?: string, sunset?: string, pop?: number }[]
 }
 
 async function loadFromUapis(loc: GeoLocation): Promise<CurrentWeather | null> {
@@ -296,14 +303,15 @@ async function loadFromUapis(loc: GeoLocation): Promise<CurrentWeather | null> {
       sunrise: today?.sunrise,
       sunset: today?.sunset,
     }
-  } catch {
+  }
+  catch {
     return null
   }
 }
 
 async function fetchWeather(loc: GeoLocation) {
-  const order =
-    weatherConfig.source === 'open-meteo'
+  const order
+    = weatherConfig.source === 'open-meteo'
       ? [loadFromOpenMeteo, loadFromUapis]
       : [loadFromUapis, loadFromOpenMeteo]
 
@@ -371,7 +379,8 @@ async function refresh() {
   if (location.value) {
     try {
       localStorage.removeItem(cacheKey(location.value.latitude, location.value.longitude))
-    } catch {
+    }
+    catch {
       // 忽略
     }
   }

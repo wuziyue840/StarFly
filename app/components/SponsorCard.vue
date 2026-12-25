@@ -25,7 +25,7 @@ const isH5 = computed(() => Boolean(props.item.h5))
 const h5Doc = computed(() => {
   const raw = props.item.h5
   if (!raw) return ''
-  const [src, query = ''] = raw.split('?')
+  const [src = '', query = ''] = raw.split('?')
   const aff = new URLSearchParams(query).get('aff') ?? ''
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
   // 内联样式把官方卡片的白底和阴影去掉，让它融进 GlassCard，不出现双层卡片
@@ -35,6 +35,7 @@ const h5Doc = computed(() => {
   ].join('')
   // 注意 <\/script> 必须转义，否则会提前结束本 SFC 的 script 块
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head>`
+    // eslint-disable-next-line no-useless-escape -- SFC 解析需要，去掉转义会截断 script 块
     + `<body><script src="${esc(src)}" data-aff="${esc(aff)}"><\/script></body></html>`
 })
 
@@ -66,7 +67,11 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <!-- H5 模式：整卡交给官方脚本渲染 -->
-  <GlassCard v-if="isH5" class="sponsor-card sponsor-card--h5" :zoom="false">
+  <GlassCard
+    v-if="isH5"
+    class="sponsor-card sponsor-card--h5"
+    :zoom="false"
+  >
     <iframe
       ref="frame"
       class="sponsor-card__frame"
@@ -79,7 +84,11 @@ onBeforeUnmount(() => observer?.disconnect())
   </GlassCard>
 
   <!-- 手写模式：logo + 文案，点击整卡跳转 -->
-  <GlassCard v-else class="sponsor-card" :zoom="false">
+  <GlassCard
+    v-else
+    class="sponsor-card"
+    :zoom="false"
+  >
     <a
       class="sponsor-card__link"
       :href="item.href"
@@ -91,10 +100,13 @@ onBeforeUnmount(() => observer?.disconnect())
         :src="item.logo"
         :alt="item.name"
         class="sponsor-card__logo"
-      />
+      >
       <span class="sponsor-card__body">
         <span class="sponsor-card__title">{{ item.title }}</span>
-        <span v-if="item.desc" class="sponsor-card__desc">{{ item.desc }}</span>
+        <span
+          v-if="item.desc"
+          class="sponsor-card__desc"
+        >{{ item.desc }}</span>
       </span>
     </a>
   </GlassCard>

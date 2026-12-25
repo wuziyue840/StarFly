@@ -49,7 +49,10 @@ onUnmounted(() => {
         <span class="layout-footer__powered">Powered by StarFly</span>
       </p>
       <p class="layout-footer__uptime">
-        <Icon name="mdi:clock-outline" class="footer-clock" />
+        <Icon
+          name="mdi:clock-outline"
+          class="footer-clock"
+        />
         本站已在线：{{ uptime }}
       </p>
     </footer>

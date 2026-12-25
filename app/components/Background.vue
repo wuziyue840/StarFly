@@ -14,16 +14,16 @@ const allImages = Object.values(
 ) as string[]
 
 // 按文件夹分成两个池：竖图池 / 横图池
-const portraitPool = allImages.filter((url) => url.includes('MobileWallpaper'))
+const portraitPool = allImages.filter(url => url.includes('MobileWallpaper'))
 const landscapePool = allImages.filter(
-  (url) => url.includes('DesktopWallpaper') || url.includes('cover.avif'),
+  url => url.includes('DesktopWallpaper') || url.includes('cover.avif'),
 )
 
 const current = ref<string>('')
 
 // 按文件名找图（固定模式用）
 function resolveByFileName(fileName: string): string {
-  return allImages.find((url) => url.includes(fileName)) ?? ''
+  return allImages.find(url => url.includes(fileName)) ?? ''
 }
 
 function pickImage() {
@@ -39,8 +39,8 @@ function pickImage() {
   }
 
   // 固定模式：取 config 里配的默认图
-  const fileName =
-    props.orientation === 'portrait'
+  const fileName
+    = props.orientation === 'portrait'
       ? backgroundConfig.defaultByOrientation.portrait
       : backgroundConfig.defaultByOrientation.landscape
 
@@ -53,8 +53,16 @@ watch(() => props.orientation, pickImage)
 </script>
 
 <template>
-  <div class="hero-background" aria-hidden="true">
-    <img v-if="current" :src="current" alt="" class="hero-background__img" />
+  <div
+    class="hero-background"
+    aria-hidden="true"
+  >
+    <img
+      v-if="current"
+      :src="current"
+      alt=""
+      class="hero-background__img"
+    >
     <div class="hero-background__mask" />
   </div>
 </template>

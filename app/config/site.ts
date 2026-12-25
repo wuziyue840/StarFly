@@ -20,7 +20,7 @@ export interface SocialLink {
 
 export interface LinkGroup {
   title: string
-  items: { label: string; href: string }[]
+  items: { label: string, href: string }[]
 }
 
 export interface SponsorItem {

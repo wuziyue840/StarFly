@@ -17,7 +17,10 @@ withDefaults(defineProps<{ zoom?: boolean }>(), {
 </script>
 
 <template>
-  <div class="glass-card" :class="{ 'glass-card--flat': !zoom }">
+  <div
+    class="glass-card"
+    :class="{ 'glass-card--flat': !zoom }"
+  >
     <slot />
   </div>
 </template>

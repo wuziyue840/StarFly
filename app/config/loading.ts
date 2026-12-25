@@ -13,6 +13,6 @@ export const loadingConfig = {
   /** 遮罩底色 */
   background: '#ffffff',
 
-  /** 页面加载完成后的淡出时长（毫秒）*/
+  /** 页面加载完成后的淡出时长（毫秒） */
   fadeDuration: 500,
 }

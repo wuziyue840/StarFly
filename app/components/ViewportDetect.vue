@@ -4,8 +4,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 // 屏幕方向：portrait 竖屏 / landscape 横屏
 const orientation = ref<'portrait' | 'landscape'>('landscape')
 
-const mql =
-  typeof window !== 'undefined'
+const mql
+  = typeof window !== 'undefined'
     ? window.matchMedia('(orientation: portrait)')
     : null
 

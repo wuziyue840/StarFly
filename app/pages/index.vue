@@ -21,9 +21,9 @@ useSeoMeta({
 useSchemaOrg([
   {
     '@type': 'Person',
-    name: '倾听风雨の星空',
-    url: useSiteConfig().url,
-    sameAs: siteConfig.profile.social.map((s) => s.href),
+    'name': '倾听风雨の星空',
+    'url': useSiteConfig().url,
+    'sameAs': siteConfig.profile.social.map(s => s.href),
   },
 ])
 
@@ -60,7 +60,7 @@ const stats = computed(() => {
   const c = current.value
   if (!c) return []
 
-  const list: { label: string; value: string; icon: string; color: string }[] = []
+  const list: { label: string, value: string, icon: string, color: string }[] = []
 
   const push = (label: string, value: string | undefined, icon: string, color: string) => {
     if (value) list.push({ label, value, icon, color })
@@ -148,11 +148,20 @@ onUnmounted(() => {
         <!-- ================= 左：头像卡 ================= -->
         <!-- align-self:center 只作用于本卡：数量少时回到中间，不再被拉伸到与中栏同高 -->
         <GlassCard class="profile-card">
-          <img :src="avatar" :alt="siteConfig.profile.name" class="profile-card__avatar" />
-          <h2 class="profile-card__name">{{ siteConfig.profile.name }}</h2>
+          <img
+            :src="avatar"
+            :alt="siteConfig.profile.name"
+            class="profile-card__avatar"
+          >
+          <h2 class="profile-card__name">
+            {{ siteConfig.profile.name }}
+          </h2>
           <p class="profile-card__bio">
-            <template v-for="(line, i) in siteConfig.profile.bio" :key="i">
-              {{ line }}<br v-if="i < siteConfig.profile.bio.length - 1" />
+            <template
+              v-for="(line, i) in siteConfig.profile.bio"
+              :key="i"
+            >
+              {{ line }}<br v-if="i < siteConfig.profile.bio.length - 1">
             </template>
           </p>
           <div class="profile-card__social">
@@ -172,9 +181,15 @@ onUnmounted(() => {
         <!-- ================= 中：欢迎语 + 链接 ================= -->
         <div class="center">
           <GlassCard class="welcome-card">
-            <h3 class="welcome-card__title">{{ welcomeText }}</h3>
-            <p class="welcome-card__time">当前时间：{{ timeText }}</p>
-            <p class="welcome-card__quote">{{ siteConfig.welcome.quote }}</p>
+            <h3 class="welcome-card__title">
+              {{ welcomeText }}
+            </h3>
+            <p class="welcome-card__time">
+              当前时间：{{ timeText }}
+            </p>
+            <p class="welcome-card__quote">
+              {{ siteConfig.welcome.quote }}
+            </p>
           </GlassCard>
 
           <div class="link-row">
@@ -184,10 +199,19 @@ onUnmounted(() => {
               class="link-card"
               :zoom="false"
             >
-              <h4 class="link-card__title">{{ group.title }}</h4>
+              <h4 class="link-card__title">
+                {{ group.title }}
+              </h4>
               <ul class="link-card__list">
-                <li v-for="item in group.items" :key="item.label">
-                  <a :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.label }}</a>
+                <li
+                  v-for="item in group.items"
+                  :key="item.label"
+                >
+                  <a
+                    :href="item.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >{{ item.label }}</a>
                 </li>
               </ul>
             </GlassCard>
@@ -197,15 +221,29 @@ onUnmounted(() => {
         <!-- ================= 右：天气卡（与头像卡等宽） ================= -->
         <GlassCard class="weather-card">
           <!-- 加载 / 错误 -->
-          <div v-if="isLoading || isError" class="weather-card__state">
+          <div
+            v-if="isLoading || isError"
+            class="weather-card__state"
+          >
             <template v-if="isLoading">
               <div class="skeleton-icon" />
-              <p class="weather-card__state-text">{{ weatherTexts.loading }}</p>
+              <p class="weather-card__state-text">
+                {{ weatherTexts.loading }}
+              </p>
             </template>
             <template v-else>
-              <Icon name="mdi:help-circle-outline" class="state-icon" />
-              <p class="weather-card__state-text">{{ weatherTexts.error }}</p>
-              <button type="button" class="weather-card__retry" @click="refresh">
+              <Icon
+                name="mdi:help-circle-outline"
+                class="state-icon"
+              />
+              <p class="weather-card__state-text">
+                {{ weatherTexts.error }}
+              </p>
+              <button
+                type="button"
+                class="weather-card__retry"
+                @click="refresh"
+              >
                 {{ weatherTexts.retry }}
               </button>
             </template>
@@ -215,37 +253,74 @@ onUnmounted(() => {
           <template v-else>
             <!-- 头部：城市在左，刷新按钮在右 -->
             <header class="weather-card__head">
-              <span v-if="weatherDisplay.location" class="weather-card__city">
-                <Icon name="mdi:map-marker" class="pin-icon" />
+              <span
+                v-if="weatherDisplay.location"
+                class="weather-card__city"
+              >
+                <Icon
+                  name="mdi:map-marker"
+                  class="pin-icon"
+                />
                 {{ geo?.city }}
               </span>
-              <button type="button" class="weather-card__refresh" aria-label="刷新天气" @click="refresh">
+              <button
+                type="button"
+                class="weather-card__refresh"
+                aria-label="刷新天气"
+                @click="refresh"
+              >
                 <Icon name="mdi:refresh" />
               </button>
             </header>
 
             <!-- 主体：图标 + 温度 + 描述 + 高低温 -->
             <div class="weather-card__hero">
-              <div v-if="weatherDisplay.icon" class="weather-card__icon-wrap">
-                <Icon :name="current?.icon ?? 'mdi:help-circle-outline'" class="weather-icon" />
+              <div
+                v-if="weatherDisplay.icon"
+                class="weather-card__icon-wrap"
+              >
+                <Icon
+                  :name="current?.icon ?? 'mdi:help-circle-outline'"
+                  class="weather-icon"
+                />
               </div>
 
               <div class="weather-card__temp-line">
-                <span v-if="weatherDisplay.temperature" class="weather-card__temp">{{ tempText }}</span>
-                <span v-if="weatherDisplay.weatherText" class="weather-card__desc">
+                <span
+                  v-if="weatherDisplay.temperature"
+                  class="weather-card__temp"
+                >{{ tempText }}</span>
+                <span
+                  v-if="weatherDisplay.weatherText"
+                  class="weather-card__desc"
+                >
                   {{ current?.weatherText }}
                 </span>
               </div>
 
-              <p v-if="weatherDisplay.tempRange && highLowText" class="weather-card__range">
+              <p
+                v-if="weatherDisplay.tempRange && highLowText"
+                class="weather-card__range"
+              >
                 {{ highLowText }}
               </p>
             </div>
 
             <!-- 指标格：两列，数据源没给的格子自动不渲染 -->
-            <ul v-if="stats.length" class="weather-card__stats">
-              <li v-for="s in stats" :key="s.label" class="weather-stat">
-                <Icon :name="s.icon" class="weather-stat__icon" :style="{ color: s.color }" />
+            <ul
+              v-if="stats.length"
+              class="weather-card__stats"
+            >
+              <li
+                v-for="s in stats"
+                :key="s.label"
+                class="weather-stat"
+              >
+                <Icon
+                  :name="s.icon"
+                  class="weather-stat__icon"
+                  :style="{ color: s.color }"
+                />
                 <span class="weather-stat__text">
                   <span class="weather-stat__label">{{ s.label }}</span>
                   <span class="weather-stat__value">{{ s.value }}</span>
@@ -253,9 +328,18 @@ onUnmounted(() => {
               </li>
             </ul>
 
-            <footer v-if="weatherDisplay.updatedAt && updatedText" class="weather-card__foot">
-              <Icon name="mdi:clock-outline" class="foot-icon" />
-              {{ updatedText }} 更新<em v-if="degraded" class="weather-card__badge">{{ weatherTexts.degraded }}</em>
+            <footer
+              v-if="weatherDisplay.updatedAt && updatedText"
+              class="weather-card__foot"
+            >
+              <Icon
+                name="mdi:clock-outline"
+                class="foot-icon"
+              />
+              {{ updatedText }} 更新<em
+                v-if="degraded"
+                class="weather-card__badge"
+              >{{ weatherTexts.degraded }}</em>
             </footer>
           </template>
         </GlassCard>
@@ -268,7 +352,11 @@ onUnmounted(() => {
         class="sponsor-row"
         :style="{ '--sponsor-cols-base': siteConfig.sponsorsPerRow }"
       >
-        <SponsorCard v-for="s in siteConfig.sponsors" :key="s.key" :item="s" />
+        <SponsorCard
+          v-for="s in siteConfig.sponsors"
+          :key="s.key"
+          :item="s"
+        />
       </div>
     </main>
   </div>
