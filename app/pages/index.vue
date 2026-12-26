@@ -12,7 +12,6 @@ useSeoMeta({
   ogTitle: siteConfig.meta.title,
   ogDescription: siteConfig.meta.title,
   ogType: 'website',
-  twitterCard: 'summary_large_image',
   robots: 'index, follow',
 })
 
@@ -108,10 +107,12 @@ const welcomeText = computed(() => {
 })
 
 // ---------- 当前时间 ----------
-const now = ref(new Date())
+// 初值 null：SSR 不渲染时间文本，避免服务端与客户端时刻不一致导致 hydration mismatch
+const now = ref<Date | null>(null)
 let clockTimer: ReturnType<typeof setInterval> | undefined
 
 const timeText = computed(() => {
+  if (!now.value) return ''
   return now.value.toLocaleString('zh-CN', {
     timeZone: siteConfig.welcome.timeZone,
     hour12: false,
@@ -125,6 +126,7 @@ const timeText = computed(() => {
 })
 
 onMounted(() => {
+  now.value = new Date()
   clockTimer = setInterval(() => {
     now.value = new Date()
   }, 1000)
@@ -184,7 +186,9 @@ onUnmounted(() => {
               {{ welcomeText }}
             </h3>
             <p class="welcome-card__time">
-              当前时间：{{ timeText }}
+              <template v-if="timeText">
+                当前时间：{{ timeText }}
+              </template>
             </p>
             <p class="welcome-card__quote">
               {{ siteConfig.welcome.quote }}
@@ -515,6 +519,8 @@ onUnmounted(() => {
   font-size: 0.9em;
   color: #555;
   font-variant-numeric: tabular-nums;
+  /* 时间是客户端挂载后才填，占位一行高度，避免出现时把下方内容顶动 */
+  min-height: 1.4em;
 }
 
 .welcome-card__quote {

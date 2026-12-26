@@ -91,6 +91,11 @@ export default defineNuxtConfig({
     },
   },
 
+  // 站点暂无 OG 图片，关闭 og-image 自动生成（它自带的渲染器未安装时每次 dev 会警告）
+  ogImage: {
+    enabled: false,
+  },
+
   // robots.txt 配置（含于 @nuxtjs/seo）
   // sitemap 由 @nuxtjs/sitemap 自动注册，域名取自上面的 site.url
   robots: {
