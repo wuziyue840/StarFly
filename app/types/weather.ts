@@ -1,20 +1,8 @@
 // 天气卡用的数据类型
 
-/** 天气图标，直接用 @nuxt/icon 的图标名（mdi 图标集） */
-export type WeatherIconName
-  = | 'mdi:weather-sunny'
-    | 'mdi:weather-night'
-    | 'mdi:weather-partly-cloudy'
-    | 'mdi:weather-night-partly-cloudy'
-    | 'mdi:weather-cloudy-alert'
-    | 'mdi:weather-fog'
-    | 'mdi:weather-partly-rainy'
-    | 'mdi:weather-rainy'
-    | 'mdi:weather-pouring'
-    | 'mdi:weather-snowy'
-    | 'mdi:weather-snowy-rainy'
-    | 'mdi:weather-lightning'
-    | 'mdi:help-circle-outline'
+import type { WeatherIconName } from '~/config/icons'
+
+export type { WeatherIconName }
 
 /** 定位结果 */
 export interface GeoLocation {

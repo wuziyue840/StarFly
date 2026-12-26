@@ -112,12 +112,12 @@ StarFly/
 │   │   └── images/             # 头像、背景图
 │   ├── components/             # Background / GlassCard / LoadingScreen 等
 │   ├── composables/            # useWeather：天气请求与缓存
-│   ├── config/                 # site / weather / background / loading 配置
+│   ├── config/                 # site / weather / background / loading / icons / validate / index
 │   ├── layouts/                # 默认布局
 │   ├── pages/                  # 页面（index.vue 首页）
 │   ├── types/                  # 类型定义
 │   └── utils/                  # 工具函数
-├── docs/                       # 项目文档（创建引导等）
+├── docs/                       # 项目文档（创建项目引导.md、开发指南.md）
 ├── public/                     # 静态资源（favicon 等）
 ├── nuxt.config.ts              # Nuxt 配置（SEO、图标、Nitro 输出等）
 ├── package.json

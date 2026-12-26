@@ -50,6 +50,12 @@ export interface H5SponsorItem {
    * `脚本地址?aff=赞助位ID`，例如 https://cloud.lecway.com/yunapi/affcard/index.js?aff=UFNXXEQU
    */
   h5: string
+  /**
+   * 是否给 iframe 加 sandbox 限制（默认 true）。
+   * 加了之后第三方脚本只能执行脚本、同源读写与弹新窗；若对方脚本还需要别的权限导致卡片异常，
+   * 把这里改成 false 退回无沙箱（等同改造前的行为）。
+   */
+  sandbox?: boolean
 }
 
 export type SponsorItem = ManualSponsorItem | H5SponsorItem

@@ -11,6 +11,6 @@ export type {
 export { weatherConfig } from '~/config/weather'
 export { backgroundConfig } from '~/config/background'
 export { loadingConfig } from '~/config/loading'
-export { iconNames } from '~/config/icons'
-export type { IconName } from '~/config/icons'
+export { iconGroups, iconNames } from '~/config/icons'
+export type { IconName, WeatherIconName } from '~/config/icons'
 export { runConfigValidation, validateConfig } from '~/config/validate'

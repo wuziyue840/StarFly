@@ -33,6 +33,7 @@ useHead({
 <template>
   <div>
     <NuxtRouteAnnouncer />
+    <ConfigAlert />
     <LoadingScreen />
     <NuxtLayout>
       <NuxtPage />

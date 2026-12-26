@@ -5,6 +5,7 @@
   2. H5 模式（kind: 'h5'）：item.h5 是官方卡片脚本链接（如
      https://cloud.lecway.com/yunapi/affcard/index.js?aff=XXXX），
      卡片改用 iframe 承载该脚本，文案与 logo 全部由对方脚本提供。
+     iframe 默认加 sandbox 限制（item.sandbox 可关闭）。
 
   为什么用 iframe：官方脚本是 document.write，只能写进解析期的文档流。
   放进 iframe 的 srcdoc 里，就写进 iframe 自己那份文档，不会覆盖整页。
@@ -23,6 +24,12 @@ const isH5 = computed(() => props.item.kind === 'h5')
 
 /** 手写模式的数据项（模板里收窄类型用） */
 const manual = computed(() => (props.item.kind === 'manual' ? props.item : null))
+
+/** H5 模式是否启用 iframe sandbox 限制（item.sandbox 默认 true） */
+const useSandbox = computed(() => props.item.kind === 'h5' && props.item.sandbox !== false)
+
+/** 开启 sandbox 时的权限白名单：允许脚本执行、同源读写、弹新窗 */
+const SANDBOX_ATTR = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'
 
 /** 拼出 iframe 内的最小 HTML：把 "脚本地址?aff=xxx" 里的 aff 转成脚本要的 data-aff */
 const h5Doc = computed(() => {
@@ -80,6 +87,7 @@ onBeforeUnmount(() => observer?.disconnect())
       class="sponsor-card__frame"
       :srcdoc="h5Doc"
       :style="{ height: `${frameHeight || 64}px` }"
+      :sandbox="useSandbox ? SANDBOX_ATTR : undefined"
       title="赞助方"
       loading="lazy"
       @load="onFrameLoad"
