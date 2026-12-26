@@ -139,7 +139,7 @@ StarFly/
 | `app/config/icons.ts` | 图标清单（唯一出处，按用途分组；新增图标只改这里） |
 | `app/config/validate.ts` | 开发期配置校验（颜色 / URL / 时间 / 时区写错会在控制台报错，页面顶部也会显示黄条） |
 | `app/config/index.ts` | 统一出口，页面里 `import { siteConfig } from '~/config'` 即可 |
-| `nuxt.config.ts` | 模块注册、图标与 Nitro 输出目录（站点信息与图标清单均从 `app/config/` 读取，无需在此重复维护） |
+| `nuxt.config.ts` | 模块注册、图标与 Nitro 输出目录、关闭未使用的 ogImage 自动生成；站点信息与图标清单均从 `app/config/` 读取，无需在此重复维护 |
 
 > 站点域名改 `app/config/site.ts` 的 `meta.url`，sitemap / canonical / OG 链接会自动跟着变。
 > 新增图标改 `app/config/icons.ts` 即可，`nuxt.config.ts` 不用动。
