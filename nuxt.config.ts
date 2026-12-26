@@ -1,4 +1,10 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+// 配置期不能用 ~ 别名，站点信息用相对路径从 app/config 读，保证与页面共用同一份
+import { iconNames } from './app/config/icons'
+import { siteConfig } from './app/config/site'
+
+const { meta } = siteConfig
+
 export default defineNuxtConfig({
   // 兼容日期，脚手架生成后保持原样
 
@@ -19,8 +25,8 @@ export default defineNuxtConfig({
       meta: [
         { name: 'format-detection', content: 'telephone=no' },
       ],
-      // 站点默认标题（浏览器标签页显示）
-      title: '倾听风雨の星空',
+      // 站点默认标题（浏览器标签页显示），取自 app/config/site.ts
+      title: meta.title,
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
       ],
@@ -33,11 +39,11 @@ export default defineNuxtConfig({
   ],
 
   // 站点基础信息：sitemap / canonical / OG 链接都会用到
-  // 替换为你的真实域名
+  // 改 app/config/site.ts 的 meta.url 为你的真实域名
   site: {
-    url: 'https://qtfyu.top',
-    name: '倾听风雨の星空',
-    description: '倾听风雨の个人导航',
+    url: meta.url,
+    name: meta.title,
+    description: meta.description,
     defaultLocale: 'zh-CN',
   },
 
@@ -80,42 +86,8 @@ export default defineNuxtConfig({
       // 扫描 .vue 模板里的图标名。注意：scan 不读 .ts 文件，
       // 配置里（site.ts）与类型里（types/weather.ts）的图标名靠下面的 icons 补齐
       scan: true,
-      // 显式列出所有图标，保证静态站部署后客户端也能拿到图标数据。
-      // 新增/修改图标名时，这里和源码要一起改
-      icons: [
-        // 社交（simple-icons）
-        'simple-icons:github',
-        'simple-icons:bilibili',
-        'simple-icons:qq',
-        // 天气（mdi）
-        'mdi:weather-sunny',
-        'mdi:weather-night',
-        'mdi:weather-partly-cloudy',
-        'mdi:weather-night-partly-cloudy',
-        'mdi:weather-cloudy-alert',
-        'mdi:weather-fog',
-        'mdi:weather-partly-rainy',
-        'mdi:weather-rainy',
-        'mdi:weather-pouring',
-        'mdi:weather-snowy',
-        'mdi:weather-snowy-rainy',
-        'mdi:weather-lightning',
-        // 界面辅助（mdi）
-        'mdi:help-circle-outline',
-        'mdi:map-marker',
-        'mdi:refresh',
-        'mdi:clock-outline',
-        // 天气指标格（mdi）
-        'mdi:thermometer',
-        'mdi:water-percent',
-        'mdi:weather-windy',
-        'mdi:gauge',
-        'mdi:cloud-outline',
-        'mdi:water',
-        'mdi:white-balance-sunny',
-        'mdi:weather-sunset-up',
-        'mdi:weather-sunset-down',
-      ],
+      // 图标清单统一维护在 app/config/icons.ts，新增图标只改那一处
+      icons: [...iconNames],
     },
   },
 

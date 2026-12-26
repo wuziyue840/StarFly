@@ -1,10 +1,10 @@
 <!--
-  赞助方卡片，两种模式，由 site.ts 决定：
+  赞助方卡片，两种模式，由 site.ts 的 item.kind 决定：
 
-  1. 手写模式（默认）：用 item.logo / title / desc 自己排版，样式跟着本站设计走。
-  2. H5 模式：item.h5 填了官方卡片脚本链接（如
+  1. 手写模式（kind: 'manual'）：用 item.logo / title / desc 自己排版，样式跟着本站设计走。
+  2. H5 模式（kind: 'h5'）：item.h5 是官方卡片脚本链接（如
      https://cloud.lecway.com/yunapi/affcard/index.js?aff=XXXX），
-     卡片改用 iframe 承载该脚本，文案与 logo 全部由对方脚本提供，本地字段忽略。
+     卡片改用 iframe 承载该脚本，文案与 logo 全部由对方脚本提供。
 
   为什么用 iframe：官方脚本是 document.write，只能写进解析期的文档流。
   放进 iframe 的 srcdoc 里，就写进 iframe 自己那份文档，不会覆盖整页。
@@ -19,12 +19,15 @@ import type { SponsorItem } from '~/config/site'
 const props = defineProps<{ item: SponsorItem }>()
 
 /** 配了 h5 链接就走官方卡片，其余字段不再使用 */
-const isH5 = computed(() => Boolean(props.item.h5))
+const isH5 = computed(() => props.item.kind === 'h5')
+
+/** 手写模式的数据项（模板里收窄类型用） */
+const manual = computed(() => (props.item.kind === 'manual' ? props.item : null))
 
 /** 拼出 iframe 内的最小 HTML：把 "脚本地址?aff=xxx" 里的 aff 转成脚本要的 data-aff */
 const h5Doc = computed(() => {
+  if (props.item.kind !== 'h5') return ''
   const raw = props.item.h5
-  if (!raw) return ''
   const [src = '', query = ''] = raw.split('?')
   const aff = new URLSearchParams(query).get('aff') ?? ''
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
@@ -85,28 +88,28 @@ onBeforeUnmount(() => observer?.disconnect())
 
   <!-- 手写模式：logo + 文案，点击整卡跳转 -->
   <GlassCard
-    v-else
+    v-else-if="manual"
     class="sponsor-card"
     :zoom="false"
   >
     <a
       class="sponsor-card__link"
-      :href="item.href"
+      :href="manual.href"
       target="_blank"
       rel="noopener noreferrer"
     >
       <img
-        v-if="item.logo"
-        :src="item.logo"
-        :alt="item.name"
+        v-if="manual.logo"
+        :src="manual.logo"
+        :alt="manual.name"
         class="sponsor-card__logo"
       >
       <span class="sponsor-card__body">
-        <span class="sponsor-card__title">{{ item.title }}</span>
+        <span class="sponsor-card__title">{{ manual.title }}</span>
         <span
-          v-if="item.desc"
+          v-if="manual.desc"
           class="sponsor-card__desc"
-        >{{ item.desc }}</span>
+        >{{ manual.desc }}</span>
       </span>
     </a>
   </GlassCard>

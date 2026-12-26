@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { resolveColor, siteConfig } from '~/config/site'
+import { resolveColor, runConfigValidation, siteConfig } from '~/config'
+
+// 开发期校验配置：颜色 / URL / 时间 / 时区写错，控制台立刻报出来
+runConfigValidation()
 
 // 把 site.ts 的配色写成 :root 上的 CSS 变量，组件只引用变量
 const themeVars = computed(() => {

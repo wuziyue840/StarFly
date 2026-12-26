@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import avatar from '~/assets/images/avatar.avif'
-import { siteConfig } from '~/config/site'
-import { weatherConfig } from '~/config/weather'
+import { siteConfig, weatherConfig } from '~/config'
 import { useWeather } from '~/composables/useWeather'
 import { roundTemp } from '~/utils/weather'
 
 // 首页 SEO 信息
 useSeoMeta({
-  title: '倾听风雨の星空',
+  title: siteConfig.meta.title,
   titleTemplate: '%s',
-  description: '倾听风雨の星空 —— 个人主页，分享项目、博客与联系方式。',
-  ogTitle: '倾听风雨の星空',
-  ogDescription: '倾听风雨の星空',
+  description: siteConfig.meta.description,
+  ogTitle: siteConfig.meta.title,
+  ogDescription: siteConfig.meta.title,
   ogType: 'website',
   twitterCard: 'summary_large_image',
   robots: 'index, follow',
@@ -21,7 +20,7 @@ useSeoMeta({
 useSchemaOrg([
   {
     '@type': 'Person',
-    'name': '倾听风雨の星空',
+    'name': siteConfig.meta.title,
     'url': useSiteConfig().url,
     'sameAs': siteConfig.profile.social.map(s => s.href),
   },

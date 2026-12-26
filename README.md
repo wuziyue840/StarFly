@@ -131,14 +131,17 @@ StarFly/
 
 | 配置文件 | 作用 |
 | --- | --- |
-| `app/config/site.ts` | 站点主色、页脚信息、名片信息、社交链接、欢迎语、导航链接 |
+| `app/config/site.ts` | 站点信息（`meta`：标题 / 页脚简称 / 描述 / 域名）、主色、页脚信息、名片信息、社交链接、欢迎语、导航链接、赞助区 |
 | `app/config/weather.ts` | 天气城市、数据源、缓存时长、展示项与文案 |
 | `app/config/background.ts` | 背景图相关配置 |
 | `app/config/loading.ts` | 加载动画配置 |
-| `nuxt.config.ts` | 站点 SEO 信息（`site`）、图标清单、Nitro 输出目录 |
+| `app/config/icons.ts` | 图标清单（唯一出处，新增图标只改这里） |
+| `app/config/validate.ts` | 开发期配置校验（颜色 / URL / 时间 / 时区写错会在控制台报错） |
+| `app/config/index.ts` | 统一出口，页面里 `import { siteConfig } from '~/config'` 即可 |
+| `nuxt.config.ts` | 模块注册、图标与 Nitro 输出目录（站点信息与图标清单均从 `app/config/` 读取，无需在此重复维护） |
 
-> 修改 `nuxt.config.ts` 中的 `site.url` 为你的真实域名，以便 sitemap / canonical / OG 链接正确生成。
-> 新增图标时，需同步更新 `icon.clientBundle.icons` 列表。
+> 站点域名改 `app/config/site.ts` 的 `meta.url`，sitemap / canonical / OG 链接会自动跟着变。
+> 新增图标改 `app/config/icons.ts` 即可，`nuxt.config.ts` 不用动。
 
 ### 二次使用时需要修改的地方
 
@@ -146,18 +149,18 @@ StarFly/
 
 | 位置 | 配置项 | 说明 |
 | --- | --- | --- |
+| `app/config/site.ts` | `meta.title` / `meta.owner` / `meta.description` / `meta.url` | 站点标题、页脚简称、SEO 描述、域名 |
 | `app/config/site.ts` | `color` | 站点主色，可选预设名或 `#RRGGBB` 色值 |
 | `app/config/site.ts` | `footer.startYear` | 版权起始年份 |
 | `app/config/site.ts` | `footer.onlineTime` | 本站上线时间（用于页脚在线时长计时），当前为 `2026-12-19T22:00:00` |
 | `app/config/site.ts` | `profile` | 头像卡昵称、简介、社交链接 |
 | `app/config/site.ts` | `welcome` | 欢迎语模板、时区、名言 |
 | `app/config/site.ts` | `links` | 站点导航与友情链接分组 |
+| `app/config/site.ts` | `sponsors` | 赞助区（`kind: 'manual'` 手写样式 / `kind: 'h5'` 官方卡片脚本） |
 | `app/config/weather.ts` | `city` / `source` / `cacheMinutes` | 天气城市、数据源与缓存时长 |
 | `app/assets/images/` | `avatar.avif` / `cover.avif` | 替换头像与背景图 |
 | `public/` | `favicon.ico` | 替换站点图标 |
-| `nuxt.config.ts` | `app.head.title` | 浏览器标签页标题 |
-| `nuxt.config.ts` | `site.url` / `site.name` / `site.description` | 站点域名与 SEO 信息 |
-| `nuxt.config.ts` | `icon.clientBundle.icons` | 新增图标时同步补充图标清单 |
+| `app/config/icons.ts` | `iconNames` | 新增图标时在此补充 |
 
 > 本站在线时间默认为 `2026-12-19T22:00:00`，页脚「本站已在线」会从该时间开始计时。
 

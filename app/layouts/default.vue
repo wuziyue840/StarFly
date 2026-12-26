@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { siteConfig } from '~/config/site'
+import { siteConfig } from '~/config'
 
 const currentYear = new Date().getFullYear()
 const yearText = computed(() =>
@@ -45,7 +45,7 @@ onUnmounted(() => {
     <!-- 页脚：第一行版权 + Powered，第二行在线时长 -->
     <footer class="layout-footer">
       <p class="layout-footer__copyright">
-        © {{ yearText }} 倾听风雨 · All Rights Reserved.
+        © {{ yearText }} {{ siteConfig.meta.owner }} · All Rights Reserved.
         <span class="layout-footer__powered">Powered by StarFly</span>
       </p>
       <p class="layout-footer__uptime">

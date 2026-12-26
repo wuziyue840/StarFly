@@ -23,29 +23,50 @@ export interface LinkGroup {
   items: { label: string, href: string }[]
 }
 
-export interface SponsorItem {
+/** 手写模式赞助卡：本站样式排版 */
+export interface ManualSponsorItem {
+  kind: 'manual'
   /** 稳定标识，同时用作列表 key */
   key: string
   /** 赞助方名称，用于 logo 的 alt */
   name: string
-  /** 主文案（手写模式用；H5 模式下忽略） */
+  /** 主文案 */
   title: string
-  /** 副文案，不填则不显示（手写模式用；H5 模式下忽略） */
+  /** 副文案，不填则不显示 */
   desc?: string
-  /** 点击跳转链接（手写模式用；H5 模式点击由脚本自己处理） */
-  href?: string
-  /** logo 地址，不填则不显示 logo 区（手写模式用；H5 模式下忽略） */
+  /** 点击跳转链接 */
+  href: string
+  /** logo 地址，不填则不显示 logo 区 */
   logo?: string
-  /**
-   * 官方 H5 卡片脚本链接。填了这个就改用官方卡片渲染，上面几个字段全部忽略。
-   * 直接把官方给的那行 <script src="..." data-aff="..."> 里的两个属性拼成 URL：
-   * `脚本地址?aff=赞助位ID`，例如
-   * https://cloud.lecway.com/yunapi/affcard/index.js?aff=UFNXXEQU
-   */
-  h5?: string
 }
 
+/** H5 模式赞助卡：文案与 logo 全由官方脚本提供 */
+export interface H5SponsorItem {
+  kind: 'h5'
+  /** 稳定标识，同时用作列表 key */
+  key: string
+  /**
+   * 官方 H5 卡片脚本链接。把官方给的 <script src="..." data-aff="..."> 里两个属性拼成 URL：
+   * `脚本地址?aff=赞助位ID`，例如 https://cloud.lecway.com/yunapi/affcard/index.js?aff=UFNXXEQU
+   */
+  h5: string
+}
+
+export type SponsorItem = ManualSponsorItem | H5SponsorItem
+
 export const siteConfig = {
+  /** 站点基础信息：浏览器标题、SEO 描述、域名（一处维护，nuxt.config / index.vue / default.vue 共用） */
+  meta: {
+    /** 浏览器标签页标题与结构化数据用的站点名 */
+    title: '倾听风雨の星空',
+    /** 页脚版权处显示的站点简称 */
+    owner: '倾听风雨',
+    /** SEO 描述（60~160 字、含核心关键词更佳） */
+    description: '倾听风雨の星空 —— 个人主页，分享项目、博客与联系方式。',
+    /** 站点域名（不带末尾斜杠），sitemap / canonical / OG 链接都用它 */
+    url: 'https://qtfyu.top',
+  },
+
   /**
    * 主色。填预设名（emerald / violet / blue / rose / amber），或直接填色值如 '#8b5cf6'。
    * 链接、标题、天气图标、按钮都用这个色。
@@ -125,28 +146,26 @@ export const siteConfig = {
    * 赞助方列表。数组为空则不渲染整块赞助区，页面不会留空白。
    * 多个赞助方会自动并排 / 换行，整体始终水平居中。
    *
-   * 两种写法：
-   * - 手写：填 title / desc / href / logo，用本站样式排版；
-   * - H5：只填 h5（官方卡片脚本链接），文案 logo 全由对方脚本提供。
+   * 两种写法（kind 区分，字段互斥，编译期就会报错）：
+   * - kind: 'manual'  手写：title / desc / href / logo，用本站样式排版；
+   * - kind: 'h5'      只填 h5（官方卡片脚本链接），文案 logo 全由对方脚本提供。
    */
   sponsors: [
     {
+      kind: 'manual',
       key: 'lecway',
       name: '联维云',
-
-      // ---- 手写模式：下面 4 项只在没填 h5 时生效 ----
       title: '本项目由联维云提供支持',
       desc: '为广大创业者及学生提供安全有保障的云服务！',
       href: 'https://cloud.lecway.com/aff/UFNXXEQU',
       logo: '/lecway/logo.png',
-
-      /**
-       * H5 模式：填了这一行，整张卡就交给官方脚本渲染，上面 4 项全部忽略。
-       * 想退回手写样式，把这行删掉即可。
-       * 格式：官方脚本地址 + ?aff=赞助位ID
-       */
-      // h5: 'https://cloud.lecway.com/yunapi/affcard/index.js?aff=UFNXXEQU',
     },
+    // 想用官方 H5 卡片，改成下面这种写法（删掉 manual 那项）：
+    // {
+    //   kind: 'h5',
+    //   key: 'lecway',
+    //   h5: 'https://cloud.lecway.com/yunapi/affcard/index.js?aff=UFNXXEQU',
+    // },
   ] as SponsorItem[],
 }
 
