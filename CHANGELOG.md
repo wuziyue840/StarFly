@@ -1,5 +1,13 @@
 # 更新日志
 
+## [1.1.2.0] - 2026-12-26
+### 配置体验优化
+- 新增 app/config/icons.ts，图标清单统一维护并修复网易云图标未打包
+- 新增 app/config/index.ts 配置统一出口与 app/config/validate.ts 开发期配置校验
+- 站点标题 / 页脚简称 / 描述 / 域名收进 site.ts 的 meta，nuxt.config.ts 与页面不再写死
+- SponsorItem 改为按 kind 区分的判别联合，手写与 H5 两种模式字段互斥
+- README 配置说明同步指向新的配置文件
+
 ## [1.1.1.0] - 2026-12-26
 ### 新文档
 - 添加 docs/开发指南.md（改动地图 / 不动点 / 必跑检查 / 常见坑）
