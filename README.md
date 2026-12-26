@@ -36,6 +36,7 @@
 | 视图层 | [Vue 3](https://vuejs.org) | Composition API + `<script setup>` |
 | 路由 | [Vue Router 5](https://router.vuejs.org) | Nuxt 集成路由 |
 | 语言 | [TypeScript](https://www.typescriptlang.org) | 开启严格模式（`strict: true`） |
+| 代码检查 | [@nuxt/eslint](https://eslint.nuxt.com) + ESLint | lint 检查与类型检查（`pnpm lint` / `pnpm typecheck`） |
 | 图标 | [@nuxt/icon](https://github.com/nuxt/icon) + Iconify | 构建期打包 `mdi` / `simple-icons` 图标集 |
 | SEO | [@nuxtjs/seo](https://nuxtseo.com) | robots.txt、sitemap、OG 标签等 |
 | 包管理 | [pnpm](https://pnpm.io) | 快速、节省磁盘空间 |
@@ -110,7 +111,7 @@ StarFly/
 │   │   ├── css/                # fonts.css / main.css
 │   │   ├── fonts/              # 字体
 │   │   └── images/             # 头像、背景图
-│   ├── components/             # Background / GlassCard / LoadingScreen 等
+│   ├── components/             # Background / GlassCard / LoadingScreen / SponsorCard / ConfigAlert 等
 │   ├── composables/            # useWeather：天气请求与缓存
 │   ├── config/                 # site / weather / background / loading / icons / validate / index
 │   ├── layouts/                # 默认布局
@@ -135,8 +136,8 @@ StarFly/
 | `app/config/weather.ts` | 天气城市、数据源、缓存时长、展示项与文案 |
 | `app/config/background.ts` | 背景图相关配置 |
 | `app/config/loading.ts` | 加载动画配置 |
-| `app/config/icons.ts` | 图标清单（唯一出处，新增图标只改这里） |
-| `app/config/validate.ts` | 开发期配置校验（颜色 / URL / 时间 / 时区写错会在控制台报错） |
+| `app/config/icons.ts` | 图标清单（唯一出处，按用途分组；新增图标只改这里） |
+| `app/config/validate.ts` | 开发期配置校验（颜色 / URL / 时间 / 时区写错会在控制台报错，页面顶部也会显示黄条） |
 | `app/config/index.ts` | 统一出口，页面里 `import { siteConfig } from '~/config'` 即可 |
 | `nuxt.config.ts` | 模块注册、图标与 Nitro 输出目录（站点信息与图标清单均从 `app/config/` 读取，无需在此重复维护） |
 
@@ -160,7 +161,7 @@ StarFly/
 | `app/config/weather.ts` | `city` / `source` / `cacheMinutes` | 天气城市、数据源与缓存时长 |
 | `app/assets/images/` | `avatar.avif` / `cover.avif` | 替换头像与背景图 |
 | `public/` | `favicon.ico` | 替换站点图标 |
-| `app/config/icons.ts` | `iconNames` | 新增图标时在此补充 |
+| `app/config/icons.ts` | `iconGroups` | 新增图标时在对应分组补充 |
 
 > 本站在线时间默认为 `2026-12-19T22:00:00`，页脚「本站已在线」会从该时间开始计时。
 
