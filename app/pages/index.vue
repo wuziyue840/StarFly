@@ -272,7 +272,7 @@ onUnmounted(() => {
               </button>
             </header>
 
-            <!-- 主体：图标 + 温度 + 描述 + 高低温 -->
+            <!-- 主体：图标在左，温度 + 描述 + 高低温在右 -->
             <div class="weather-card__hero">
               <div
                 v-if="weatherDisplay.icon"
@@ -284,25 +284,27 @@ onUnmounted(() => {
                 />
               </div>
 
-              <div class="weather-card__temp-line">
-                <span
-                  v-if="weatherDisplay.temperature"
-                  class="weather-card__temp"
-                >{{ tempText }}</span>
-                <span
-                  v-if="weatherDisplay.weatherText"
-                  class="weather-card__desc"
-                >
-                  {{ current?.weatherText }}
-                </span>
-              </div>
+              <div class="weather-card__info">
+                <div class="weather-card__temp-line">
+                  <span
+                    v-if="weatherDisplay.temperature"
+                    class="weather-card__temp"
+                  >{{ tempText }}</span>
+                  <span
+                    v-if="weatherDisplay.weatherText"
+                    class="weather-card__desc"
+                  >
+                    {{ current?.weatherText }}
+                  </span>
+                </div>
 
-              <p
-                v-if="weatherDisplay.tempRange && highLowText"
-                class="weather-card__range"
-              >
-                {{ highLowText }}
-              </p>
+                <p
+                  v-if="weatherDisplay.tempRange && highLowText"
+                  class="weather-card__range"
+                >
+                  {{ highLowText }}
+                </p>
+              </div>
             </div>
 
             <!-- 指标格：两列，数据源没给的格子自动不渲染 -->
@@ -609,19 +611,25 @@ onUnmounted(() => {
   color: var(--primary);
 }
 
-/* 主体：图标在上，温度 + 描述并排，高低温一行 */
+/* 主体：图标在左，温度 + 描述 + 高低温在右，垂直居中 */
 .weather-card__hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.weather-card__icon-wrap {
-  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 12px;
+}
+
+.weather-card__icon-wrap {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weather-card__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .weather-icon {
@@ -639,7 +647,7 @@ onUnmounted(() => {
 .weather-card__temp-line {
   display: flex;
   align-items: baseline;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 6px;
 }
 
